@@ -37,12 +37,18 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderColor: colors.line,
-          height: 64 + (desktop ? 0 : insets.bottom),
-          paddingTop: 8,
-          paddingBottom: desktop ? 8 : Math.max(insets.bottom, 8),
+          // Keep 56px for icon + label on every phone, then add the system nav inset below it.
+          height: desktop ? 64 : 70 + insets.bottom,
+          paddingTop: desktop ? 8 : 6,
+          paddingBottom: desktop ? 8 : insets.bottom + 8,
           paddingHorizontal: desktop ? desktopInset : 9,
         },
-        tabBarLabelStyle: { fontSize: desktop ? 15 : 12, fontFamily: Fonts.semibold },
+        // An explicit lineHeight stops Android clipping descenders (the y/g in Pantry, Progress, Settings).
+        tabBarLabelStyle: {
+          fontSize: desktop ? 15 : 12,
+          lineHeight: desktop ? 20 : 16,
+          fontFamily: Fonts.semibold,
+        },
       }}>
       {tabs.map(({ name, title, icon }) => (
         <Tabs.Screen
