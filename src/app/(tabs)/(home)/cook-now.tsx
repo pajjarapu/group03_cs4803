@@ -35,7 +35,6 @@ export default function CookNowScreen() {
     <Page scroll topPadding={22}>
       <TextLink label="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
       <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 6 }}>See what you can cook with the ingredients and equipment you have.</AppText>
       <View style={{ marginTop: 16 }}>
         <ChipRow>
           <Chip label={`Within my time (${state.prefs.time})`} selected={!anyTime} onPress={() => setAnyTime(false)} />
@@ -43,10 +42,7 @@ export default function CookNowScreen() {
           <Chip label="One pan" selected={onePan} onPress={() => setOnePan(!onePan)} />
         </ChipRow>
       </View>
-      <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.lg, padding: 14, marginTop: 16, gap: 8 }}>
-        <AppText variant="meta">Salt and pepper are assumed on hand. Check quantities before you start.</AppText>
-        <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
-      </View>
+      <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} style={{ alignSelf: 'flex-start', marginTop: 14 }} />
       <View style={{ marginTop: 16, gap: 8 }}>
         <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
         <ChipRow>

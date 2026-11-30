@@ -63,16 +63,8 @@ export default function HomeScreen() {
       </View>
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
         <View style={styles.heroCopy}>
-          <AppText variant="eyebrow" color={colors.primary}>✳ Your kitchen</AppText>
           <AppText accessibilityRole="header" variant="display" style={wide ? styles.wideTitle : styles.title}>
             What’s cooking tonight?
-          </AppText>
-          <AppText color={colors.sub}>
-            {state.pantry.length === 0
-              ? 'Add a few ingredients and we’ll show you what you can make.'
-              : ready.length
-                ? `${ready.length} ${ready.length === 1 ? 'recipe fits' : 'recipes fit'} your pantry and cooking time.`
-                : 'See what’s close, or add a few more ingredients to find a full match.'}
           </AppText>
           <View style={styles.actions}>
             <PrimaryButton

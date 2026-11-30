@@ -34,14 +34,10 @@ export default function SettingsScreen() {
       </View>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Pantry</AppText>
-        <AppText color={colors.sub}>Salt and pepper are assumed on hand. Add other staples to your pantry.</AppText>
         <TextLink label={`Open pantry (${state.pantry.length})`} onPress={() => router.navigate('/pantry')} />
       </View>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">{state.demo ? 'Demo kitchen' : 'Your kitchen data'}</AppText>
-        <AppText color={colors.sub}>
-          {state.demo ? 'This kitchen starts with sample ingredients and cooking history.' : 'On the web, your pantry, preferences, and cooking history are saved in this browser.'}
-        </AppText>
         {confirm ? (
           <>
             <AppText color={colors.accent}>

@@ -49,7 +49,6 @@ export default function SignUpScreen() {
         <Wordmark />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <AppText accessibilityRole="header" variant="title">Sign up</AppText>
-          <AppText color={colors.sub}>Create a kitchen for your pantry, recipes, and cooking wins.</AppText>
           <AppText variant="meta" color={colors.sub} style={[styles.notice, { backgroundColor: colors.surfaceAlt }]}>
             Use a sample email and password for this prototype. Neither is saved.
           </AppText>

@@ -56,9 +56,6 @@ export default function OnboardingScreen() {
         </View>
       </View>
       <AppText accessibilityRole="header" variant="display">{edit ? 'Cooking preferences' : 'Set up your kitchen'}</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 6 }}>
-        We’ll use your time, equipment, and preferences to find meals you can make.
-      </AppText>
       <View style={{ gap: 22, marginTop: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
         <View style={{ gap: 9 }}>
           <AppText variant="section">How much time do you usually have?</AppText>
@@ -67,7 +64,6 @@ export default function OnboardingScreen() {
         </View>
         <View style={{ gap: 9 }}>
           <AppText variant="section">What can you cook with?</AppText>
-          <AppText variant="sub" color={colors.sub}>Choose what you have to narrow your recipes.</AppText>
           <ChipRow>
             {EQUIPMENT.map(({ id, label }) => (
               <Chip key={id} label={label} selected={prefs.equipment?.includes(id)} onPress={() =>
@@ -85,9 +81,6 @@ export default function OnboardingScreen() {
         </View>
         <View style={{ gap: 9 }}>
           <AppText variant="section">Dietary preferences</AppText>
-          <AppText variant="sub" color={colors.sub}>
-            Recipes can currently filter for vegetarian, vegan, or dairy-free meals. Other preferences are saved for reference.
-          </AppText>
           <ChipRow>
             {DIETARY.map((label) => (
               <Chip key={label} label={label} selected={label === 'None' ? prefs.dietary.length === 0 : prefs.dietary.includes(label)} onPress={() =>
