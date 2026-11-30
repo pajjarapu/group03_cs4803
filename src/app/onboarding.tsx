@@ -1,201 +1,119 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Wordmark } from '@/components/brand';
 import { PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
+import { DIETARY, EQUIPMENT } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
-import { Fonts } from '@/theme/tokens';
+import { Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+import type { Preferences } from '@/types';
 
-const DIETARY = [
-  'None',
-  'Vegetarian',
-  'Vegan',
-  'Pescatarian',
-  'Gluten-free',
-  'Dairy-free',
-  'Nut-free',
-  'Halal',
-  'Kosher',
-];
-
-const SKILLS = ['Beginner', 'Comfortable', 'Confident'];
 const TIMES = ['15 min', '30 min', '45 min', '60+'];
+const SKILLS = ['Beginner', 'Comfortable', 'Confident'];
 const GOALS = ['Cook more often', 'Save money', 'Use up food', 'Learn new dishes'];
+
+function toggleChoice(values: string[], label: string) {
+  return values.includes(label) ? values.filter((item) => item !== label) : [...values, label];
+}
 
 export default function OnboardingScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, setPreferences } = useApp();
+  const { state, ready, startKitchen, setPreferences } = useApp();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const prefs = state.prefs;
+  const [draft, setDraft] = useState<Partial<Preferences>>({});
+  const prefs = { ...state.prefs, ...draft };
 
-  const toggleDietary = (label: string) => {
-    if (label === 'None') {
-      setPreferences({ dietary: prefs.dietary.includes('None') ? [] : ['None'] });
-      return;
-    }
-    const withoutNone = prefs.dietary.filter((item) => item !== 'None');
-    setPreferences({
-      dietary: withoutNone.includes(label)
-        ? withoutNone.filter((item) => item !== label)
-        : [...withoutNone, label],
-    });
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace(edit ? '/home' : '/');
   };
 
-  const toggleGoal = (label: string) => {
-    setPreferences({
-      goals: prefs.goals.includes(label)
-        ? prefs.goals.filter((item) => item !== label)
-        : [...prefs.goals, label],
-    });
+  const goToPantry = () => {
+    startKitchen(false);
+    router.replace('/pantry');
   };
 
   const finish = () => {
-    if (edit) {
-      router.back();
-      return;
-    }
-    router.replace('/home');
+    setPreferences(draft);
+    if (edit) goBack();
+    else goToPantry();
   };
 
   return (
-    <Page
-      scroll
-      footer={<PrimaryButton label="Continue" onPress={finish} />}>
-      <View style={styles.topBar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={10}
-          onPress={() => router.back()}
-          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-          <Ionicons name="chevron-back" size={24} color={colors.fg} />
-        </Pressable>
-        <TextLink label="Skip" onPress={finish} />
-      </View>
-
-      <View style={styles.progressRow}>
-        {[0, 1, 2].map((step) => (
-          <View
-            key={step}
-            style={[
-              styles.progressSegment,
-              { backgroundColor: step === 0 ? colors.fg : colors.placeholder },
-            ]}
-          />
-        ))}
-      </View>
-      <AppText variant="small" color={colors.sub} style={{ marginTop: 12 }}>
-        Step 1 of 3
-      </AppText>
-
-      <AppText variant="heading" style={{ marginTop: 22 }}>
-        Tell us how you cook
-      </AppText>
-      <AppText variant="sub" color={colors.sub} style={{ marginTop: 4 }}>
-        We&rsquo;ll use this to tailor your recipes.
-      </AppText>
-
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <AppText variant="item" weight="semibold">
-            Dietary needs
-          </AppText>
-          <AppText variant="small" color={colors.sub}>
-            Select all that apply
-          </AppText>
+    <Page scroll topPadding={26} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 25 }}>
+        <Wordmark />
+        <View style={{ flexDirection: 'row', gap: 18 }}>
+          <TextLink label="Back" onPress={goBack} />
+          {!edit && ready && <TextLink label="Skip" onPress={goToPantry} />}
         </View>
-        <ChipRow>
-          {DIETARY.map((label) => (
-            <Chip
-              key={label}
-              label={label}
-              selected={prefs.dietary.includes(label)}
-              onPress={() => toggleDietary(label)}
-            />
-          ))}
-        </ChipRow>
       </View>
-
-      <View style={styles.section}>
-        <AppText variant="item" weight="semibold" style={{ marginBottom: 10 }}>
-          Cooking skill
-        </AppText>
-        <SegmentedControl
-          options={SKILLS.map((label) => ({ label, value: label }))}
-          value={prefs.skill}
-          onChange={(skill) => setPreferences({ skill })}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <AppText variant="item" weight="semibold" style={{ marginBottom: 10 }}>
-          Time per meal
-        </AppText>
-        <SegmentedControl
-          options={TIMES.map((label) => ({ label, value: label }))}
-          value={prefs.time}
-          onChange={(time) => setPreferences({ time })}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <AppText variant="item" weight="semibold" style={{ marginBottom: 10 }}>
-          Your goal
-        </AppText>
-        <ChipRow>
-          {GOALS.map((label) => (
-            <Chip
-              key={label}
-              label={label}
-              selected={prefs.goals.includes(label)}
-              onPress={() => toggleGoal(label)}
-            />
-          ))}
-        </ChipRow>
-      </View>
-
-      <AppText
-        variant="small"
-        color={colors.sub}
-        align="center"
-        style={{ marginTop: 28, fontFamily: Fonts.regular }}>
-        You can change these anytime in Settings.
+      <AppText accessibilityRole="header" variant="display">{edit ? 'Cooking preferences' : 'Set up your kitchen'}</AppText>
+      <AppText color={colors.sub} style={{ marginTop: 6 }}>
+        We’ll use your time, equipment, and preferences to find meals you can make.
       </AppText>
+      <View style={{ gap: 22, marginTop: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
+        <View style={{ gap: 9 }}>
+          <AppText variant="section">How much time do you usually have?</AppText>
+          <SegmentedControl options={TIMES.map((label) => ({ label, value: label }))} value={prefs.time}
+            onChange={(time) => setDraft((prev) => ({ ...prev, time }))} />
+        </View>
+        <View style={{ gap: 9 }}>
+          <AppText variant="section">What can you cook with?</AppText>
+          <AppText variant="sub" color={colors.sub}>Choose what you have to narrow your recipes.</AppText>
+          <ChipRow>
+            {EQUIPMENT.map(({ id, label }) => (
+              <Chip key={id} label={label} selected={prefs.equipment?.includes(id)} onPress={() =>
+                setDraft((prev) => ({
+                  ...prev, equipment: prefs.equipment?.includes(id)
+                    ? prefs.equipment.filter((item) => item !== id) : [...(prefs.equipment ?? []), id],
+                }))
+              } />
+            ))}
+            <Chip label="Any equipment" selected={prefs.equipment === undefined}
+              onPress={() => setDraft((prev) => ({ ...prev, equipment: undefined }))} />
+            <Chip label="No cooking equipment" selected={prefs.equipment?.length === 0}
+              onPress={() => setDraft((prev) => ({ ...prev, equipment: [] }))} />
+          </ChipRow>
+        </View>
+        <View style={{ gap: 9 }}>
+          <AppText variant="section">Dietary preferences</AppText>
+          <AppText variant="sub" color={colors.sub}>
+            Recipes can currently filter for vegetarian, vegan, or dairy-free meals. Other preferences are saved for reference.
+          </AppText>
+          <ChipRow>
+            {DIETARY.map((label) => (
+              <Chip key={label} label={label} selected={label === 'None' ? prefs.dietary.length === 0 : prefs.dietary.includes(label)} onPress={() =>
+                setDraft((prev) => ({
+                  ...prev, dietary: label === 'None' ? [] : toggleChoice(prefs.dietary, label),
+                }))
+              } />
+            ))}
+          </ChipRow>
+        </View>
+        <View style={{ gap: 9 }}>
+          <AppText variant="section">Cooking skill</AppText>
+          <SegmentedControl options={SKILLS.map((label) => ({ label, value: label }))} value={prefs.skill}
+            onChange={(skill) => setDraft((prev) => ({ ...prev, skill }))} />
+        </View>
+        <View style={{ gap: 9 }}>
+          <AppText variant="section">Your goals</AppText>
+          <ChipRow>
+            {GOALS.map((label) => (
+              <Chip key={label} label={label} selected={prefs.goals.includes(label)} onPress={() =>
+                setDraft((prev) => ({ ...prev, goals: toggleChoice(prefs.goals, label) }))
+              } />
+            ))}
+          </ChipRow>
+        </View>
+      </View>
     </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 32,
-    marginBottom: 20,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  progressSegment: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-  },
-  section: {
-    marginTop: 28,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 10,
-  },
-});

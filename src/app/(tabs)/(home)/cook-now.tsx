@@ -1,186 +1,78 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { OutlineButton, TextLink } from '@/components/button';
+import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
-import { useToast } from '@/components/toast';
-import { RECIPES } from '@/data/recipes';
-import { matchRecipe } from '@/lib/pantry';
+import { RECIPE_SORTS, isOnePan, kitchenMatches, sortKitchenMatches, timeLimit, type RecipeSort } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
-import { Fonts, Radius } from '@/theme/tokens';
+import { Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-const SORTS = ['Fastest', 'Fewest tools', 'Top rated'];
-
 export default function CookNowScreen() {
-  const { colors } = useTheme();
   const router = useRouter();
+  const { colors } = useTheme();
   const { state } = useApp();
-  const { showToast } = useToast();
-  const [sortIndex, setSortIndex] = useState(0);
-
-  const withMatches = RECIPES.map((recipe) => ({
-    recipe,
-    match: matchRecipe(recipe, state.pantry),
-  }));
-
-  const sorted = [...withMatches].sort((a, b) => {
-    if (sortIndex === 1) return a.recipe.tools.length - b.recipe.tools.length;
-    if (sortIndex === 2) return b.recipe.rating - a.recipe.rating;
-    return a.recipe.minutes - b.recipe.minutes;
-  });
-
-  const fullMatches = sorted.filter(({ match }) => match.missing.length === 0);
-  const almost = sorted.filter(
-    ({ match }) => match.missing.length > 0 && match.missing.length <= 2,
+  const [anyTime, setAnyTime] = useState(false);
+  const [onePan, setOnePan] = useState(false);
+  const [sort, setSort] = useState<RecipeSort>('Best match');
+  const matches = sortKitchenMatches(
+    kitchenMatches(state).filter(({ recipe }) =>
+      (anyTime || recipe.minutes <= timeLimit(state.prefs.time)) && (!onePan || isOnePan(recipe))),
+    sort,
   );
-
-  const cycleSort = () => {
-    const next = (sortIndex + 1) % SORTS.length;
-    setSortIndex(next);
-    showToast(`Sorted by ${SORTS[next].toLowerCase()}`);
-  };
+  const groups = [
+    { title: 'Ready to cook', items: matches.filter(({ match }) => !match.missing.length && !match.low.length) },
+    { title: 'Check your pantry', items: matches.filter(({ match }) => !match.missing.length && match.low.length) },
+    { title: 'Almost there', items: matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2) },
+    { title: 'More recipes', items: matches.filter(({ match }) => match.missing.length > 2) },
+  ];
 
   return (
-    <Page scroll>
-      <View style={styles.topBar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={10}
-          onPress={() => router.back()}
-          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-          <Ionicons name="chevron-back" size={24} color={colors.fg} />
-        </Pressable>
-        <AppText variant="cardTitle" style={{ fontFamily: Fonts.semibold, fontSize: 17 }}>
-          Cook Now
-        </AppText>
-        <View style={{ width: 24 }} />
+    <Page scroll topPadding={22}>
+      <TextLink label="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
+      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
+      <AppText color={colors.sub} style={{ marginTop: 6 }}>See what you can cook with the ingredients and equipment you have.</AppText>
+      <View style={{ marginTop: 16 }}>
+        <ChipRow>
+          <Chip label={`Within my time (${state.prefs.time})`} selected={!anyTime} onPress={() => setAnyTime(false)} />
+          <Chip label="Any time" selected={anyTime} onPress={() => setAnyTime(true)} />
+          <Chip label="One pan" selected={onePan} onPress={() => setOnePan(!onePan)} />
+        </ChipRow>
       </View>
-
-      <AppText variant="heading" style={{ marginTop: 24 }}>
-        Ready to cook
-      </AppText>
-      <AppText variant="sub" color={colors.sub} style={{ marginTop: 4 }}>
-        Recipes that use only what&rsquo;s in your pantry.
-      </AppText>
-
-      <View style={[styles.staples, { backgroundColor: colors.surfaceAlt }]}>
-        <View
-          style={{
-            width: 18,
-            height: 18,
-            borderRadius: 9,
-            borderWidth: 1.5,
-            borderColor: colors.sub,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 2,
-          }}>
-          <AppText style={{ fontFamily: Fonts.bold, fontSize: 10, color: colors.sub }}>i</AppText>
+      <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.lg, padding: 14, marginTop: 16, gap: 8 }}>
+        <AppText variant="meta">Salt and pepper are assumed on hand. Check quantities before you start.</AppText>
+        <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
+      </View>
+      <View style={{ marginTop: 16, gap: 8 }}>
+        <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
+        <ChipRow>
+          {RECIPE_SORTS.map((option) => (
+            <Chip key={option} label={option} selected={sort === option} onPress={() => setSort(option)} />
+          ))}
+        </ChipRow>
+      </View>
+      {groups.map(({ title, items }, index) => (items.length > 0 || index === 0) && (
+        <View key={title} style={{ marginTop: 24, gap: 10 }}>
+          <AppText accessibilityRole="header" variant="heading">{title}</AppText>
+          {items.length === 0 && (
+            <View style={{ backgroundColor: colors.surface, borderRadius: Radius.lg, padding: 16, gap: 10 }}>
+              <AppText color={colors.sub}>
+                {matches.length ? 'No full matches yet. See what each recipe needs below.' : 'No recipes fit these filters. Try any time or update your cooking preferences.'}
+              </AppText>
+              {matches.length > 0 && <OutlineButton label="Update pantry" onPress={() => router.navigate('/pantry')} />}
+            </View>
+          )}
+          {items.map(({ recipe, match }) => (
+            <RecipeCard key={recipe.id} recipe={recipe} match={match} variant="compact"
+              onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+            />
+          ))}
         </View>
-        <View style={{ flex: 1 }}>
-          <AppText variant="meta" style={{ fontFamily: Fonts.medium }}>
-            Assuming oil, salt &amp; pepper on hand
-          </AppText>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() =>
-              showToast('Oil, salt and pepper are always treated as staples.')
-            }>
-            <AppText
-              variant="small"
-              color={colors.sub}
-              style={{ fontFamily: Fonts.semibold, marginTop: 2 }}>
-              Edit staples
-            </AppText>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={styles.resultsHeader}>
-        <AppText variant="item" weight="semibold">
-          {fullMatches.length === 0
-            ? 'No full matches yet'
-            : `${fullMatches.length} recipe${fullMatches.length === 1 ? '' : 's'} ready`}
-        </AppText>
-        <Pressable accessibilityRole="button" onPress={cycleSort} hitSlop={8}>
-          <AppText variant="meta" color={colors.sub} style={{ fontFamily: Fonts.medium }}>
-            Sort: {SORTS[sortIndex]} ▾
-          </AppText>
-        </Pressable>
-      </View>
-
-      <View style={{ gap: 12 }}>
-        {fullMatches.map(({ recipe, match }) => (
-          <RecipeCard
-            key={recipe.id}
-            recipe={recipe}
-            match={match}
-            variant="compact"
-            onPress={() => router.push(`/recipe/${recipe.id}`)}
-          />
-        ))}
-      </View>
-
-      {almost.length > 0 && (
-        <>
-          <View style={{ marginTop: 26 }}>
-            <AppText variant="item" weight="semibold">
-              Almost there · 1–2 missing
-            </AppText>
-            <AppText variant="small" color={colors.sub} style={{ marginTop: 2 }}>
-              Shown first if nothing is a full match
-            </AppText>
-          </View>
-          <View style={{ gap: 12, marginTop: 12 }}>
-            {almost.map(({ recipe, match }) => (
-              <RecipeCard
-                key={recipe.id}
-                recipe={recipe}
-                match={match}
-                variant="compact"
-                onPress={() => router.push(`/recipe/${recipe.id}`)}
-              />
-            ))}
-          </View>
-        </>
-      )}
-
-      {fullMatches.length === 0 && almost.length === 0 && (
-        <AppText variant="meta" color={colors.sub} style={{ marginTop: 16 }}>
-          Add a few pantry items to unlock recipes.
-        </AppText>
-      )}
+      ))}
     </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  topBar: {
-    height: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  staples: {
-    marginTop: 18,
-    borderRadius: Radius.lg,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  resultsHeader: {
-    marginTop: 24,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-});

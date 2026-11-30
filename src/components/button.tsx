@@ -29,6 +29,8 @@ export function PrimaryButton({ label, onPress, disabled, icon, style, testID }:
         styles.primary,
         {
           backgroundColor: colors.primary,
+          borderBottomColor: colors.primaryEdge,
+          borderBottomWidth: pressed ? 1 : 4,
           opacity: disabled ? 0.4 : pressed ? 0.82 : 1,
         },
         style,
@@ -55,8 +57,9 @@ export function OutlineButton({ label, onPress, disabled, style }: ButtonProps) 
       style={({ pressed }) => [
         styles.outline,
         {
-          borderColor: colors.fg,
-          opacity: pressed ? 0.7 : 1,
+          borderColor: colors.line,
+          backgroundColor: colors.surface,
+          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
         style,
       ]}>
@@ -111,7 +114,7 @@ export function TextLink({ label, onPress, color, muted, style }: TextLinkProps)
         variant="label"
         style={{
           fontFamily: Fonts.semibold,
-          color: color ?? (muted ? colors.sub : colors.fg),
+          color: color ?? (muted ? colors.sub : colors.primary),
         }}>
         {label}
       </AppText>

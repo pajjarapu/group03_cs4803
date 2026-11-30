@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { PillButton, TextLink } from '@/components/button';
+import { PillButton, PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { TextField } from '@/components/text-field';
@@ -14,24 +15,26 @@ import { Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 import type { PantryItem } from '@/types';
 
-type Filter = 'all' | 'low' | 'produce' | 'dairy' | 'pantry';
+type Filter = 'all' | 'low' | 'produce' | 'dairy' | 'meat' | 'pantry';
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'low', label: 'Running low' },
   { key: 'produce', label: 'Produce' },
   { key: 'dairy', label: 'Dairy' },
+  { key: 'meat', label: 'Meat & fish' },
   { key: 'pantry', label: 'Pantry' },
 ];
 
 export default function PantryScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const { state, addPantryItems, removePantryItem, restorePantryItem, togglePantryStatus } = useApp();
   const { showToast } = useToast();
 
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const [bulkMode, setBulkMode] = useState(false);
+  const [open, setOpen] = useState(state.pantry.length === 0);
+  const [bulkMode, setBulkMode] = useState(state.pantry.length === 0);
   const [selected, setSelected] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -40,8 +43,13 @@ export default function PantryScreen() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const available = INGREDIENTS.filter((ingredient) => !pantryIds.has(ingredient.id));
+  const starterItems = ['eggs', 'tomato', 'spinach', 'butter', 'pasta', 'rice', 'garlic', 'onion'];
   const suggestions = available
     .filter((ingredient) => !normalizedQuery || ingredient.name.toLowerCase().includes(normalizedQuery))
+    .sort((a, b) => {
+      const rank = (id: string) => starterItems.includes(id) ? starterItems.indexOf(id) : starterItems.length;
+      return normalizedQuery ? 0 : rank(a.id) - rank(b.id);
+    })
     .slice(0, bulkMode ? 8 : 4);
 
   const openDropdown = (bulk: boolean) => {
@@ -72,6 +80,7 @@ export default function PantryScreen() {
     if (filter === 'low') return item.status === 'low';
     if (filter === 'produce') return item.category === 'Produce';
     if (filter === 'dairy') return item.category === 'Dairy & Eggs';
+    if (filter === 'meat') return item.category === 'Meat & Fish';
     return item.category === 'Pantry';
   }).sort((a, b) => (catalogOrder.get(a.id) ?? 999) - (catalogOrder.get(b.id) ?? 999));
 
@@ -93,12 +102,15 @@ export default function PantryScreen() {
   return (
     <Page scroll>
       <View style={styles.header}>
-        <AppText variant="display">Pantry</AppText>
+        <AppText accessibilityRole="header" variant="display">Your pantry</AppText>
         <PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />
       </View>
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>
         {countLabel}
       </AppText>
+      {state.pantry.length > 0 && !open && (
+        <PrimaryButton label="Find recipes" onPress={() => router.navigate('/cook-now')} style={{ marginTop: 12 }} />
+      )}
 
       <View style={{ marginTop: 18 }}>
         <TextField
@@ -194,6 +206,7 @@ export default function PantryScreen() {
 
           <Pressable
             accessibilityRole="button"
+            disabled={selected.length === 0}
             onPress={addSelected}
             style={({ pressed }) => ({
               marginTop: 10,
@@ -255,7 +268,8 @@ export default function PantryScreen() {
         {grouped.length === 0 && (
           <View style={{ paddingVertical: 28, alignItems: 'center', gap: 6 }}>
             <AppText variant="item">Nothing here yet.</AppText>
-            <TextLink label="Show all items" onPress={() => setFilter('all')} muted />
+            <TextLink label={state.pantry.length ? 'Show all items' : 'Add ingredients'}
+              onPress={() => state.pantry.length ? setFilter('all') : openDropdown(true)} />
           </View>
         )}
       </View>

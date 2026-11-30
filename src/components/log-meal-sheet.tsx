@@ -24,7 +24,7 @@ import type { PantryUpdate } from '@/types';
 import { useAnimatedValue } from '@/lib/use-animated-value';
 
 import { AppText } from './app-text';
-import { PrimaryButton } from './button';
+import { PrimaryButton, TextLink } from './button';
 import { SegmentedControl } from './segmented-control';
 import { StarRating } from './star-rating';
 import { useToast } from './toast';
@@ -56,17 +56,14 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
   const recipe = RECIPES_BY_ID[recipeId];
 
   const [photoUri, setPhotoUri] = useState<string | undefined>();
-  const [rating, setRating] = useState(4);
+  const [rating, setRating] = useState(0);
 
   const [updates, setUpdates] = useState<Record<string, PantryUpdate>>(() => {
-    // Conservative defaults: only the main ingredient is assumed used up,
-    // everything else drops to "running low" so the pantry is not emptied.
     const initial: Record<string, PantryUpdate> = {};
-    recipe.ingredients.forEach((ingredient, index) => {
+    recipe.ingredients.forEach((ingredient) => {
       const pantryItem = state.pantry.find((item) => item.id === ingredient.id);
       if (!pantryItem) return;
-      initial[ingredient.id] =
-        index === 0 && pantryItem.status === 'have' ? 'used' : 'low';
+      initial[ingredient.id] = pantryItem.status;
     });
     return initial;
   });
@@ -137,7 +134,7 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
     }
   };
 
-  const submit = () => {
+  const submit = (skipFeedback = false) => {
     dismiss(() => {
       logMeal({
         recipeId,
@@ -145,8 +142,8 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
           ingredientId,
           status,
         })),
-        rating,
-        photoUri,
+        rating: skipFeedback ? 0 : rating,
+        photoUri: skipFeedback ? undefined : photoUri,
       });
       router.navigate('/progress');
     });
@@ -175,6 +172,9 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
         <Animated.View
           style={{
             maxHeight: '88%',
+            width: '100%',
+            maxWidth: 600,
+            alignSelf: 'center',
             backgroundColor: colors.bg,
             borderTopLeftRadius: Radius.sheet,
             borderTopRightRadius: Radius.sheet,
@@ -199,7 +199,7 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
             keyboardShouldPersistTaps="handled">
             <AppText variant="subheading">Nice work, chef!</AppText>
             <AppText variant="sub" color={colors.sub} style={{ marginTop: 4 }}>
-              Review what you used from your pantry.
+              Mark anything you used up or are running low on.
             </AppText>
 
             <AppText variant="item" weight="semibold" style={styles.sectionTitle}>
@@ -310,16 +310,9 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
 
           </ScrollView>
 
-          <View style={{ paddingTop: 16 }}>
-            <PrimaryButton label="Log Meal" onPress={submit} />
-            <Pressable
-              accessibilityRole="button"
-              onPress={submit}
-              style={({ pressed }) => [styles.skip, { opacity: pressed ? 0.6 : 1 }]}>
-              <AppText variant="sub" style={{ fontFamily: Fonts.semibold }}>
-                Skip feedback & log
-              </AppText>
-            </Pressable>
+          <View style={{ paddingTop: 16, gap: 12 }}>
+            <PrimaryButton label="Log Meal" onPress={() => submit()} />
+            <TextLink label="Skip feedback & log" onPress={() => submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
           </View>
         </Animated.View>
       </View>
@@ -369,10 +362,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     overflow: 'hidden',
-  },
-  skip: {
-    alignSelf: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
   },
 });
