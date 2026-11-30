@@ -1,112 +1,42 @@
-# group03_cs4803
+# Stoveside
 
-A pantry-first cooking app for CS 4803 — sign up, see what you can cook with what's
-already in your pantry, cook it, log it, and watch your streak grow.
+Stoveside helps students and young adults cook with what they already have. Add pantry ingredients, find a meal that fits your time and equipment, then log what you cooked to update your pantry and track your progress.
 
-Built with Expo (React Native), TypeScript, and Expo Router. The MVP implements the
-flow from the clickable HTML prototype (`Cooking App MVP Prototype.html`):
+This is the CS 4803 Group 03 app, built with Expo, React Native, TypeScript, and Expo Router. The original MVP follows the team's clickable cooking app prototype.
 
-| Prototype screen | In the app |
-| --- | --- |
-| 01 Welcome & Sign Up | `src/app/index.tsx` |
-| 02 Set Preferences | `src/app/onboarding.tsx` |
-| 03 Home Dashboard | `src/app/(tabs)/(home)/home.tsx` |
-| 04 Quick Pantry | `src/app/(tabs)/pantry.tsx` |
-| 05 Cook Now | `src/app/(tabs)/(home)/cook-now.tsx` |
-| 06 Recipe Detail | `src/app/recipe/[id].tsx` |
-| 07 Log Meal (bottom sheet) | `src/components/log-meal-sheet.tsx` |
-| 08 Achievement Unlocked | `src/components/achievement-modal.tsx` |
-| 09 Progress | `src/app/(tabs)/progress.tsx` |
-| — Settings tab | `src/app/(tabs)/settings.tsx` |
+## Run locally
 
-## Requirements
+Use npm with Node.js 22 LTS (22.13+) or Node.js 24 LTS (24.3+).
 
-- Node.js 20+ (developed on Node 24)
-- npm
-- [Expo Go](https://expo.dev/go) on a physical device, or an iOS Simulator / Android Emulator
-
-## Getting started
-
-```bash
+```sh
 npm install
-npm start          # start the dev server, then scan the QR code with Expo Go
+npm run web
 ```
 
-Run on a specific platform:
+For a native preview, use `npm start` and scan the Expo Go QR code, or run `npm run ios` or `npm run android` with a simulator or emulator.
 
-```bash
-npm run ios        # iOS Simulator (requires Xcode)
-npm run android    # Android Emulator (requires Android Studio)
-npm run web        # browser
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run check:web
 ```
 
-## Scripts
+The kitchen tests cover recipe matching, pantry updates, meal history, streaks, and saving and reloading kitchen data. The web check builds and renders each main route without a browser. For a live click-through, open the URL from `npm run web` in a browser that can reach your machine.
 
-| Command                 | Description                                        |
-| ----------------------- | -------------------------------------------------- |
-| `npm start`             | Start the Expo dev server                          |
-| `npm run ios`           | Start the dev server and open the iOS Simulator    |
-| `npm run android`       | Start the dev server and open the Android Emulator |
-| `npm run web`           | Start the dev server and open the web build        |
-| `npm run lint`          | Lint with ESLint (`expo lint`)                     |
-| `npm run typecheck`     | Type-check with `tsc --noEmit`                     |
-| `npm run reset-project` | Move the starter app to `app-example/` and start clean |
+## Try the cooking loop
 
-## What works
+- **Sign up** is the first screen. Use a sample email and password for the prototype, then pick a time budget, equipment, and optional dietary preferences. For a first match, select Eggs, Tomato, and Spinach in the pantry, then open **Find recipes**.
+- **Try the demo** starts with sample pantry items and cooking history. It uses the same matching, recipe, and logging screens.
+- **Find recipes** separates fully stocked recipes, recipes with low ingredients, and recipes with missing ingredients. Sort each group by best match, fastest, fewest tools, or top rated. The **One pan** filter includes one-pot meals. Salt and pepper are assumed on hand. Other required ingredients are matched against the pantry.
+- **Mark cooked** records the meal and any pantry changes you select. You can optionally rate the meal and attach a photo. New achievements celebrate together in one popup, then stay unlocked in **Progress** alongside your streak and meal history.
 
-- **Account & onboarding** — email/password validation with an inline error state,
-  multi-select dietary needs and goals, skill and time segmented controls.
-- **Pantry** — live search over an ingredient catalog with a multi-select "bulk add"
-  dropdown, All / Running low / category filters, Have ⇄ Running low toggles, and
-  remove with an Undo toast.
-- **Home** — streak card with the last seven days, "last cooked" line, recipe
-  recommendations that react to filters, and dismiss-with-Undo for the feed.
-- **Cook Now** — pantry-only matches grouped against "almost there" recipes, with
-  sorting by time, tools, or rating.
-- **Recipe detail** — cookware, pantry match count, missing/running-low ingredients,
-  expandable ingredients + method, and a sticky "Mark Cooked" action.
-- **Log Meal** — pantry deduction per ingredient (Used up / Low / Have), star rating,
-  optional photo from the library, then the achievement celebration on a 7-day streak.
-- **Progress** — streak hero, meals/recipes/rating stats, achievement tiles with locked
-  progress, and recent cooks.
-- **Light & dark themes**, custom Geist typography, toast + confetti animations.
+On the web, the pantry, preferences, and cooking history are stored in the current browser. Meal photos are available during the current session. The native app currently keeps state in memory. There are no accounts or server-side data stores.
 
-## Project structure
+Expo Router screens live in `src/app/`. Shared components, recipe data, matching logic, and browser storage are in `src/components/`, `src/data/`, `src/lib/`, and `src/store/` respectively. The web app uses the typefaces, colors, stove mark, and skillet illustration from the [Stoveside landing page](https://stoveside.netlify.app/).
 
-```
-src/
-  app/                 Expo Router routes
-    index.tsx          Welcome / sign up
-    onboarding.tsx     Preferences
-    (tabs)/
-      (home)/          Home dashboard + Cook Now stack
-      pantry.tsx
-      progress.tsx
-      settings.tsx
-    recipe/[id].tsx    Recipe detail
-  components/          Design system + app-specific UI
-  data/                Ingredient catalog and recipes
-  lib/                 Pantry matching, date helpers
-  store/               In-memory app state (React context)
-  theme/               Colors, type, spacing tokens
-  types.ts             Shared types
-```
+## Contributing
 
-## Data & state
-
-The app runs on seeded demo data (24 pantry items, 6 recipes, a 6-day streak, two
-recent cooks). State lives in `src/store/app-store.tsx` and resets when the app
-reloads — there is no backend or persistence yet, so a fresh launch always starts
-from the prototype's numbers. "Reset demo data" in Settings restores them.
-
-Ingredient matching is name/id based: a recipe ingredient is *missing* when it has no
-pantry entry, and *running low* when the pantry entry is marked low. Running-low items
-still count as available. Oil, salt and pepper are always assumed on hand.
-
-## Adding features
-
-- Use `npx expo install <package>` instead of `npm install` so versions match the Expo SDK.
-- `ios/` and `android/` are not committed; they are generated from `app.json`.
-- A library with native code needs a development build (`npx expo run:ios|android`, or
-  `eas build --profile development`) because Expo Go only bundles its own modules.
-- See `AGENTS.md` for conventions aimed at AI coding agents.
+- Install dependencies with `npx expo install <package>` to match the Expo SDK.
+- Expo generates `ios/` and `android/` from `app.json`. A library that adds native code outside Expo Go needs a development build.
+- See [AGENTS.md](AGENTS.md) for project conventions.

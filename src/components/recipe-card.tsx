@@ -8,7 +8,7 @@ import type { Recipe } from '@/types';
 
 import { AppText } from './app-text';
 import { Badge } from './badge';
-import { PhotoPlaceholder } from './photo-placeholder';
+import { DishArt } from './dish-art';
 
 type RecipeCardProps = {
   recipe: Recipe;
@@ -18,67 +18,33 @@ type RecipeCardProps = {
   onDismiss?: () => void;
 };
 
-export function RecipeCard({
-  recipe,
-  match,
-  variant = 'feed',
-  onPress,
-  onDismiss,
-}: RecipeCardProps) {
+export function RecipeCard({ recipe, match, variant = 'feed', onPress, onDismiss }: RecipeCardProps) {
   const { colors } = useTheme();
-  const compact = variant === 'compact';
-  const missingCount = match.missing.length;
-
-  const missingLabel = compact
-    ? `${missingCount} missing`
-    : missingCount === 0
-      ? '0 missing'
-      : `${missingCount} missing: ${match.missing.join(', ').toLowerCase()}`;
+  const missing = match.missing.length;
+  const low = match.low.length;
+  const status = missing ? `${missing} missing` : low ? `${low} running low` : 'Ready to cook';
 
   return (
-    <View
-      style={[
-        styles.card,
-        compact ? styles.compactCard : styles.feedCard,
-        { backgroundColor: colors.surface, borderColor: colors.line },
-      ]}>
-      <PhotoPlaceholder width={compact ? 60 : 88} height={compact ? 60 : 88} radius={8} />
-
-      <View style={styles.content}>
-        <AppText variant="cardTitle" numberOfLines={1} style={{ paddingRight: onDismiss ? 24 : 0 }}>
-          {recipe.name}
-        </AppText>
-
-        <AppText variant="small" color={colors.sub} numberOfLines={1}>
-          {compact
-            ? missingCount > 0
-              ? `Missing: ${match.missing.join(', ').toLowerCase()}`
-              : `${recipe.minutes} min · ${recipe.panLabel} · ${recipe.difficulty}`
-            : `${recipe.minutes} min · ${recipe.difficulty} · ★ ${recipe.rating.toFixed(1)}`}
-        </AppText>
-
-        <View style={styles.badges}>
-          <Badge label={missingLabel} variant={missingCount === 0 ? 'solid' : 'accent'} />
-          <Badge label={recipe.panLabel} variant="soft" />
-        </View>
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${recipe.name}. ${recipe.minutes} minutes. ${recipe.difficulty}.`}
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <Pressable accessibilityRole="button"
+        accessibilityLabel={`${recipe.name}. ${recipe.minutes} minutes. ${recipe.panLabel}. ${status}.`}
         onPress={onPress}
-        style={({ pressed }) => [
-          StyleSheet.absoluteFill,
-          { backgroundColor: pressed ? colors.surfaceAlt : 'transparent', opacity: pressed ? 0.5 : 1 },
-        ]}
-      />
-
+        style={({ pressed }) => [styles.main, { opacity: pressed ? 0.7 : 1 }]}>
+        <DishArt recipeId={recipe.id} size={variant === 'compact' ? 62 : 78} />
+        <View style={styles.copy}>
+          <AppText variant="cardTitle" style={{ fontSize: 17, lineHeight: 21 }}>{recipe.name}</AppText>
+          <AppText variant="meta" color={colors.sub}>{recipe.minutes} min · {recipe.difficulty} · {recipe.cleanupNote}</AppText>
+          <View style={styles.badges}>
+            <Badge label={status} variant={missing || low ? 'accent' : 'solid'} />
+            <Badge label={recipe.panLabel} />
+            {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)}`} />}
+          </View>
+          {missing > 0 && <AppText variant="small" color={colors.sub} numberOfLines={2}>Need {match.missing.join(', ').toLowerCase()}</AppText>}
+          {missing === 0 && low > 0 && <AppText variant="small" color={colors.sub} numberOfLines={2}>Check {match.low.join(', ').toLowerCase()}</AppText>}
+        </View>
+      </Pressable>
       {onDismiss && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Hide ${recipe.name}`}
-          hitSlop={12}
-          onPress={onDismiss}
+        <Pressable accessibilityRole="button" accessibilityLabel={`Hide ${recipe.name}`} onPress={onDismiss}
           style={({ pressed }) => [styles.dismiss, { opacity: pressed ? 0.5 : 1 }]}>
           <Ionicons name="close" size={18} color={colors.sub} />
         </Pressable>
@@ -88,39 +54,9 @@ export function RecipeCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    padding: 12,
-  },
-  feedCard: {
-    minHeight: 112,
-  },
-  compactCard: {
-    minHeight: 84,
-  },
-  content: {
-    flex: 1,
-    alignSelf: 'stretch',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  badges: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 2,
-  },
-  dismiss: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 26,
-    height: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  card: { flexDirection: 'row', alignItems: 'flex-start', borderRadius: Radius.xl, borderWidth: 1 },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 11 },
+  copy: { flex: 1, gap: 4 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  dismiss: { width: 36, height: 42, alignItems: 'center', justifyContent: 'center' },
 });

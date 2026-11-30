@@ -22,7 +22,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? colors.primary : colors.bg,
+          backgroundColor: selected ? colors.surfaceAlt : colors.surface,
           borderColor: selected ? colors.primary : colors.line,
           opacity: pressed ? 0.75 : 1,
         },
@@ -31,7 +31,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
         style={{
           fontFamily: Fonts.medium,
           fontSize: 13,
-          color: selected ? colors.onPrimary : colors.fg,
+          color: selected ? colors.primary : colors.fg,
         }}>
         {label}
       </AppText>
@@ -45,7 +45,7 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   chip: {
-    height: 32,
+    minHeight: 38,
     borderRadius: Radius.pill,
     borderWidth: 1,
     paddingHorizontal: 14,

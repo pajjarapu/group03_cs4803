@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Group 03",
+    "name": "Stoveside",
     "slug": "group03-cs4803",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,17 +20,16 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "server"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#F6F7F4",
           "dark": {
-            "backgroundColor": "#141413"
+            "backgroundColor": "#171E19"
           }
         }
       ],

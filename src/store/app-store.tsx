@@ -1,25 +1,27 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
-import { INGREDIENTS_BY_ID, INITIAL_PANTRY } from '@/data/ingredients';
-import { RECIPES, RECIPES_BY_ID } from '@/data/recipes';
-import { addDays, dayKey } from '@/lib/dates';
 import type {
   AppState,
   PantryItem,
-  PantryUpdate,
   Preferences,
   Recipe,
 } from '@/types';
 
-type LogMealInput = {
-  recipeId: string;
-  updates: { ingredientId: string; status: PantryUpdate }[];
-  rating: number;
-  photoUri?: string;
-};
+import {
+  addIngredients,
+  createInitialState,
+  recordMeal,
+  restoreIngredient,
+  restoreKitchen,
+  serializeKitchen,
+  type LogMealInput,
+} from './kitchen-state';
 
 type AppContextValue = {
   state: AppState;
+  ready: boolean;
+  startKitchen: (demo: boolean) => void;
   addPantryItems: (ingredientIds: string[]) => void;
   removePantryItem: (item: PantryItem) => void;
   restorePantryItem: (item: PantryItem) => void;
@@ -36,61 +38,49 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function createInitialState(): AppState {
-  const now = new Date();
-  const cookedDays = [1, 2, 3, 4, 5, 6].map((offset) => dayKey(addDays(now, -offset)));
-
-  return {
-    pantry: INITIAL_PANTRY.map((item) => ({ ...item })),
-    prefs: {
-      dietary: ['Vegetarian', 'Nut-free'],
-      goals: ['Cook more often'],
-      skill: 'Comfortable',
-      time: '30 min',
-    },
-    cookedDays,
-    streak: 6,
-    bestStreak: 18,
-    graceDaysLeft: 1,
-    mealsCooked: 23,
-    recipesTried: 9,
-    triedRecipeIds: RECIPES.map((recipe) => recipe.id),
-    avgRating: 4.4,
-    history: [
-      {
-        id: 'seed-garlic-pasta',
-        recipeId: 'garlic-butter-pasta',
-        name: 'Garlic Butter Pasta',
-        cookedAt: addDays(now, -1).toISOString(),
-        rating: 4,
-      },
-      {
-        id: 'seed-lemon-chicken',
-        recipeId: 'lemon-chicken',
-        name: 'One-Pan Lemon Chicken',
-        cookedAt: addDays(now, -3).toISOString(),
-        rating: 5,
-      },
-    ],
-    hiddenRecipes: {},
-    achievementSeen: false,
-    celebration: null,
-    logSheetRecipeId: null,
-  };
-}
+const STORAGE_KEY = 'stoveside-kitchen-v1';
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(createInitialState);
+  const [state, setState] = useState<AppState>(() => createInitialState());
+  const [ready, setReady] = useState(Platform.OS !== 'web');
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    // Deferring the storage read also keeps the first browser render consistent with SSR.
+    const timer = setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const kitchen = restoreKitchen(saved);
+          if (kitchen) setState(kitchen);
+        }
+      } catch {
+        // The kitchen still works for this session if browser storage is unavailable.
+      }
+      setReady(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!ready || Platform.OS !== 'web') return;
+    try {
+      if (!state.started) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      window.localStorage.setItem(STORAGE_KEY, serializeKitchen(state));
+    } catch {
+      // Session updates still work with storage disabled.
+    }
+  }, [ready, state]);
+
+  const startKitchen = useCallback((demo: boolean) => {
+    setState((prev) => demo ? createInitialState(true) : { ...prev, started: true });
+  }, []);
 
   const addPantryItems = useCallback((ingredientIds: string[]) => {
-    setState((prev) => {
-      const existing = new Set(prev.pantry.map((item) => item.id));
-      const additions = ingredientIds
-        .filter((id) => INGREDIENTS_BY_ID[id] && !existing.has(id))
-        .map((id) => ({ ...INGREDIENTS_BY_ID[id], status: 'have' as const }));
-      if (!additions.length) return prev;
-      return { ...prev, pantry: [...prev.pantry, ...additions] };
-    });
+    setState((prev) => addIngredients(prev, ingredientIds));
   }, []);
 
   const removePantryItem = useCallback((item: PantryItem) => {
@@ -101,11 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const restorePantryItem = useCallback((item: PantryItem) => {
-    setState((prev) =>
-      prev.pantry.some((entry) => entry.id === item.id)
-        ? prev
-        : { ...prev, pantry: [...prev.pantry, item] },
-    );
+    setState((prev) => restoreIngredient(prev, item));
   }, []);
 
   const togglePantryStatus = useCallback((item: PantryItem) => {
@@ -139,57 +125,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logMeal = useCallback((input: LogMealInput) => {
-    setState((prev) => {
-      const recipe = RECIPES_BY_ID[input.recipeId];
-      if (!recipe) return prev;
-
-      const today = dayKey(new Date());
-      const isNewDay = !prev.cookedDays.includes(today);
-
-      const pantry = prev.pantry.flatMap((item) => {
-        const update = input.updates.find((entry) => entry.ingredientId === item.id);
-        if (!update) return [item];
-        if (update.status === 'used') return [];
-        return [{ ...item, status: update.status }];
-      });
-
-      const streak = isNewDay ? prev.streak + 1 : prev.streak;
-      const mealsCooked = prev.mealsCooked + 1;
-      const avgRating = (prev.avgRating * prev.mealsCooked + input.rating) / mealsCooked;
-      const isNewRecipe = !prev.triedRecipeIds.includes(recipe.id);
-
-      const history = [
-        {
-          id: `${recipe.id}-${Date.now()}`,
-          recipeId: recipe.id,
-          name: recipe.name,
-          cookedAt: new Date().toISOString(),
-          rating: input.rating,
-          photoUri: input.photoUri,
-        },
-        ...prev.history,
-      ].slice(0, 20);
-
-      const shouldCelebrate = isNewDay && streak === 7 && !prev.achievementSeen;
-
-      return {
-        ...prev,
-        pantry,
-        cookedDays: isNewDay ? [...prev.cookedDays, today] : prev.cookedDays,
-        streak,
-        bestStreak: Math.max(prev.bestStreak, streak),
-        mealsCooked,
-        avgRating,
-        recipesTried: isNewRecipe ? prev.recipesTried + 1 : prev.recipesTried,
-        triedRecipeIds: isNewRecipe ? [...prev.triedRecipeIds, recipe.id] : prev.triedRecipeIds,
-        history,
-        celebration: shouldCelebrate ? { days: streak, nextDays: 14 } : prev.celebration,
-      };
-    });
+    setState((prev) => recordMeal(prev, input));
   }, []);
 
   const dismissCelebration = useCallback(() => {
-    setState((prev) => ({ ...prev, celebration: null, achievementSeen: true }));
+    setState((prev) => ({ ...prev, celebration: null }));
   }, []);
 
   const openLogMeal = useCallback((recipeId: string) => {
@@ -207,6 +147,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppContextValue>(
     () => ({
       state,
+      ready,
+      startKitchen,
       addPantryItems,
       removePantryItem,
       restorePantryItem,
@@ -222,6 +164,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      ready,
+      startKitchen,
       addPantryItems,
       removePantryItem,
       restorePantryItem,

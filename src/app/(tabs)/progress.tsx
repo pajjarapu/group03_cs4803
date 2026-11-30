@@ -7,64 +7,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { TextLink } from '@/components/button';
 import { Page } from '@/components/page';
-import { PhotoPlaceholder } from '@/components/photo-placeholder';
+import { DishArt } from '@/components/dish-art';
 import { SectionHeader } from '@/components/section-header';
-import { lastSevenDays, relativeDay, starString } from '@/lib/dates';
+import { getAchievements, type Achievement } from '@/lib/achievements';
+import { currentStreak, lastSevenDays, relativeDay, starString } from '@/lib/dates';
 import { useApp } from '@/store/app-store';
-import { Fonts, Radius } from '@/theme/tokens';
+import { Brand, Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-import type { AppState } from '@/types';
-
-type Achievement = {
-  id: string;
-  name: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  unlocked: boolean;
-  progress?: string;
-};
-
-function getAchievements(state: AppState): Achievement[] {
-  return [
-    {
-      id: 'first-meal',
-      name: 'First Meal',
-      icon: 'restaurant',
-      unlocked: state.mealsCooked > 0,
-    },
-    {
-      id: '7-day',
-      name: '7-Day Streak',
-      icon: 'flame',
-      unlocked: state.streak >= 7,
-    },
-    {
-      id: 'one-pan',
-      name: 'One-Pan Hero',
-      icon: 'pizza',
-      unlocked: true,
-    },
-    {
-      id: 'pantry-pro',
-      name: 'Pantry Pro',
-      icon: 'basket-outline',
-      unlocked: state.pantry.length >= 20,
-    },
-    {
-      id: '10-recipes',
-      name: '10 Recipes',
-      icon: 'bookmark',
-      unlocked: state.recipesTried >= 10,
-      progress: `${Math.min(state.recipesTried, 10)} / 10`,
-    },
-    {
-      id: '30-day',
-      name: '30-Day Streak',
-      icon: 'trophy',
-      unlocked: state.streak >= 30,
-      progress: `${Math.min(state.streak, 30)} / 30`,
-    },
-  ];
-}
 
 export default function ProgressScreen() {
   const { colors } = useTheme();
@@ -74,14 +23,16 @@ export default function ProgressScreen() {
 
   const week = lastSevenDays(state.cookedDays);
   const achievements = getAchievements(state);
+  const achievementRows = Array.from({ length: Math.ceil(achievements.length / 3) }, (_, index) =>
+    achievements.slice(index * 3, index * 3 + 3));
   const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length;
   const history = showHistory ? state.history : state.history.slice(0, 2);
 
   return (
-    <Page scroll>
-      <AppText variant="display">Progress</AppText>
+    <Page scroll topPadding={22}>
+      <AppText accessibilityRole="header" variant="display">Your cooking wins</AppText>
 
-      <View style={[styles.hero, { backgroundColor: colors.inverseBg }]}>
+      <View style={[styles.hero, { backgroundColor: Brand.yolk }]}>
         <View style={styles.heroTop}>
           <View style={{ flex: 1 }}>
             <AppText
@@ -89,28 +40,28 @@ export default function ProgressScreen() {
                 fontFamily: Fonts.extrabold,
                 fontSize: 48,
                 lineHeight: 54,
-                color: colors.inverseFg,
+                color: Brand.ink,
               }}>
-              {state.streak}
+              {currentStreak(state.cookedDays)}
             </AppText>
-            <AppText variant="sub" style={{ color: colors.inverseSub }}>
+            <AppText variant="sub" color={Brand.ink}>
               day cooking streak
             </AppText>
           </View>
           <View style={{ alignItems: 'flex-end', gap: 2 }}>
-            <AppText variant="meta" style={{ color: colors.inverseSub }}>
-              Best: {state.bestStreak} days
+            <AppText variant="meta" color={Brand.ink}>
+              Best: {state.bestStreak} {state.bestStreak === 1 ? 'day' : 'days'}
             </AppText>
             <AppText
               variant="meta"
-              style={{ fontFamily: Fonts.semibold, color: colors.inverseFg }}>
-              {state.graceDaysLeft} grace day{state.graceDaysLeft === 1 ? '' : 's'} left
+              style={{ fontFamily: Fonts.semibold, color: Brand.ink }}>
+              {week.filter((day) => day.cooked).length} of the last 7 days cooked
             </AppText>
           </View>
         </View>
 
         <View style={styles.heroBottom}>
-          <View style={styles.heroDots}>
+          <View style={styles.heroDots} accessible accessibilityLabel="Cooking activity for the last seven days">
             {week.map((day) => (
               <View
                 key={day.key}
@@ -118,14 +69,14 @@ export default function ProgressScreen() {
                   width: 18,
                   height: 18,
                   borderRadius: 9,
-                  backgroundColor: day.cooked ? colors.inverseFg : 'transparent',
+                  backgroundColor: day.cooked ? Brand.ink : 'transparent',
                   borderWidth: day.cooked ? 0 : 1.5,
-                  borderColor: colors.inverseSub,
+                  borderColor: Brand.ink,
                 }}
               />
             ))}
           </View>
-          <AppText variant="small" style={{ color: colors.inverseSub }}>
+          <AppText variant="small" color={Brand.ink}>
             Last 7 days
           </AppText>
         </View>
@@ -134,7 +85,7 @@ export default function ProgressScreen() {
       <View style={styles.statsRow}>
         <StatCard value={String(state.mealsCooked)} label="Meals cooked" />
         <StatCard value={String(state.recipesTried)} label="Recipes tried" />
-        <StatCard value={`${state.avgRating.toFixed(1)}★`} label="Avg rating" />
+        <StatCard value={state.ratingsCount ? state.avgRating.toFixed(1) : "—"} label="Avg rating" />
       </View>
 
       <View style={{ marginTop: 26 }}>
@@ -143,18 +94,19 @@ export default function ProgressScreen() {
           size="section"
           right={
             <AppText variant="meta" color={colors.sub}>
-              {unlockedCount} of 20
+              {unlockedCount} of {achievements.length}
             </AppText>
           }
         />
       </View>
 
       <View style={{ marginTop: 14, gap: 12 }}>
-        {[0, 3].map((start) => (
-          <View key={start} style={styles.gridRow}>
-            {achievements.slice(start, start + 3).map((achievement) => (
+        {achievementRows.map((row) => (
+          <View key={row[0].id} style={styles.gridRow}>
+            {row.map((achievement) => (
               <AchievementTile key={achievement.id} achievement={achievement} />
             ))}
+            {row.length < 3 && <View style={{ flex: 3 - row.length }} />}
           </View>
         ))}
       </View>
@@ -188,12 +140,12 @@ export default function ProgressScreen() {
                 contentFit="cover"
               />
             ) : (
-              <PhotoPlaceholder width={44} height={44} />
+              <DishArt recipeId={entry.recipeId} size={44} />
             )}
             <View style={{ flex: 1 }}>
               <AppText variant="cardTitle">{entry.name}</AppText>
               <AppText variant="small" color={colors.sub}>
-                {relativeDay(entry.cookedAt)} · {starString(entry.rating)}
+                {relativeDay(entry.cookedAt)}{entry.rating > 0 ? ` · ${starString(entry.rating)}` : ""}
               </AppText>
             </View>
           </Pressable>
@@ -236,7 +188,7 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: unlocked ? colors.placeholder : 'transparent',
+          backgroundColor: unlocked ? colors.badgeBg : 'transparent',
           borderWidth: unlocked ? 0 : 1.5,
           borderStyle: unlocked ? 'solid' : 'dashed',
           borderColor: colors.sub,
@@ -246,7 +198,7 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
         <Ionicons
           name={unlocked ? achievement.icon : 'lock-closed'}
           size={unlocked ? 20 : 16}
-          color={unlocked ? colors.sub : colors.sub}
+          color={unlocked ? colors.badgeFg : colors.sub}
         />
       </View>
       <AppText

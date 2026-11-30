@@ -54,6 +54,17 @@ export function lastSevenDays(cookedDays: string[], now = new Date()): WeekDay[]
   });
 }
 
+export function currentStreak(cookedDays: string[], now = new Date()): number {
+  const cooked = new Set(cookedDays);
+  let date = cooked.has(dayKey(now)) ? now : addDays(now, -1);
+  let length = 0;
+  while (cooked.has(dayKey(date))) {
+    length += 1;
+    date = addDays(date, -1);
+  }
+  return length;
+}
+
 export function starString(rating: number): string {
   const filled = Math.max(0, Math.min(5, Math.round(rating)));
   return '★'.repeat(filled) + '☆'.repeat(5 - filled);

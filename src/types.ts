@@ -1,3 +1,5 @@
+import type { AchievementId } from '@/lib/achievements';
+
 export type PantryCategory = 'Produce' | 'Dairy & Eggs' | 'Meat & Fish' | 'Pantry';
 
 export type PantryStatus = 'have' | 'low';
@@ -43,9 +45,10 @@ export type CookLog = {
 
 export type Preferences = {
   dietary: string[];
-  goals: string[];
-  skill: string;
   time: string;
+  equipment?: string[];
+  skill: string;
+  goals: string[];
 };
 
 export type AppState = {
@@ -53,18 +56,19 @@ export type AppState = {
   prefs: Preferences;
   /** ISO day keys for every day a meal was cooked. */
   cookedDays: string[];
-  streak: number;
   bestStreak: number;
-  graceDaysLeft: number;
+  started: boolean;
+  demo: boolean;
   mealsCooked: number;
   recipesTried: number;
   triedRecipeIds: string[];
   avgRating: number;
+  ratingsCount: number;
   history: CookLog[];
   /** Recipe id -> timestamp (ms) when it was hidden from the feed. */
   hiddenRecipes: Record<string, number>;
-  achievementSeen: boolean;
-  celebration: { days: number; nextDays: number } | null;
+  earnedAchievementIds: AchievementId[];
+  celebration: AchievementId[] | null;
   /** Recipe id whose "log meal" sheet is open, or null. */
   logSheetRecipeId: string | null;
 };
