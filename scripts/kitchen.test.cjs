@@ -27,12 +27,46 @@ function loadSource(path) {
 
 const { kitchenMatches } = loadSource('lib/kitchen');
 const { addDays, currentStreak } = loadSource('lib/dates');
-const { RECIPES } = loadSource('data/recipes');
 const { INGREDIENTS } = loadSource('data/ingredients');
 const { addIngredients, createInitialState, recordMeal, restoreKitchen, serializeKitchen } =
   loadSource('store/kitchen-state');
 
 const tomatoSkillet = 'tomato-egg-skillet';
+
+// MealDB-shaped fixtures keep these tests deterministic without a network call.
+const RECIPES = [
+  {
+    id: tomatoSkillet, name: 'Tomato Egg Skillet', minutes: 15, difficulty: 'Easy',
+    rating: 0, ratingCount: 0, panLabel: '1 pan', tools: ['Large skillet'], cleanupNote: 'One pan',
+    ingredients: [{ id: 'eggs', amount: '2' }, { id: 'tomato', amount: '1' }, { id: 'spinach', amount: '1 cup' }],
+    steps: ['Cook the tomato.', 'Add the eggs.'],
+  },
+  {
+    id: 'lemon-chicken', name: 'One-Pan Lemon Chicken', minutes: 30, difficulty: 'Easy',
+    rating: 0, ratingCount: 0, panLabel: '1 pan', tools: ['Large skillet'], cleanupNote: 'One pan',
+    ingredients: [{ id: 'chicken-thighs', amount: '4' }, { id: 'lemon', amount: '1' }],
+    steps: ['Cook the chicken.'],
+  },
+  {
+    id: 'black-bean-quesadilla', name: 'Black Bean Quesadilla', minutes: 8, difficulty: 'Easy',
+    rating: 0, ratingCount: 0, panLabel: 'Microwave', tools: ['Microwave'], cleanupNote: 'One plate',
+    ingredients: [{ id: 'black-beans', amount: '1/2 cup' }, { id: 'cheddar', amount: '1/4 cup' }],
+    steps: ['Microwave until melted.'],
+  },
+  ...Array.from({ length: 7 }, (_, index) => ({
+    id: `fixture-${index + 1}`,
+    name: `Fixture Recipe ${index + 1}`,
+    minutes: 20 + index,
+    difficulty: 'Easy',
+    rating: 0,
+    ratingCount: 0,
+    panLabel: '1 pan',
+    tools: ['Large skillet'],
+    cleanupNote: 'One pan',
+    ingredients: [{ id: 'rice', amount: '1 cup' }],
+    steps: ['Cook it.'],
+  })),
+];
 
 test('a new kitchen can find, cook, and save a meal using its pantry', () => {
   const now = new Date(2026, 10, 29, 12);
@@ -55,7 +89,7 @@ test('a new kitchen can find, cook, and save a meal using its pantry', () => {
   );
   assert.equal(kitchen.pantry.length, 3);
 
-  const available = kitchenMatches(kitchen);
+  const available = kitchenMatches(kitchen, RECIPES);
   const recipe = available.find(({ recipe }) => recipe.id === tomatoSkillet);
   assert.deepEqual(recipe.match.missing, []);
   assert.deepEqual(recipe.match.low, []);
@@ -66,6 +100,8 @@ test('a new kitchen can find, cook, and save a meal using its pantry', () => {
     { ...kitchen, logSheetRecipeId: tomatoSkillet },
     {
       recipeId: tomatoSkillet,
+      recipeName: 'Tomato Egg Skillet',
+      onePan: true,
       updates: [
         { ingredientId: 'eggs', status: 'used' },
         { ingredientId: 'spinach', status: 'low' },
@@ -91,7 +127,7 @@ test('a new kitchen can find, cook, and save a meal using its pantry', () => {
   assert.equal(reloaded.history[0].photoUri, undefined);
   assert.equal(reloaded.pantry.find(({ id }) => id === 'tomato').status, 'have');
 
-  const nextMatch = kitchenMatches(reloaded).find(({ recipe }) => recipe.id === tomatoSkillet);
+  const nextMatch = kitchenMatches(reloaded, RECIPES).find(({ recipe }) => recipe.id === tomatoSkillet);
   assert.deepEqual(nextMatch.match.missing, ['Eggs']);
   assert.deepEqual(nextMatch.match.low, ['Spinach']);
 });
@@ -112,7 +148,7 @@ test('an existing kitchen can load before cooking skill and goals have been save
 test('logging twice in one day only advances a demo streak once', () => {
   const now = new Date(2026, 10, 29, 12);
   const demo = createInitialState(true, now);
-  const input = { recipeId: tomatoSkillet, updates: [], rating: 0 };
+  const input = { recipeId: tomatoSkillet, recipeName: 'Tomato Egg Skillet', onePan: true, updates: [], rating: 0 };
   const first = recordMeal(demo, input, now);
   const second = recordMeal({ ...first, celebration: null }, input, now);
 
@@ -163,7 +199,7 @@ test('recipe-count and streak milestones announce on the qualifying cook', () =>
 });
 
 test('upgrading a saved kitchen keeps existing achievements without a popup', () => {
-  const cooked = recordMeal(createInitialState(), { recipeId: tomatoSkillet, updates: [], rating: 0 });
+  const cooked = recordMeal(createInitialState(), { recipeId: tomatoSkillet, onePan: true, updates: [], rating: 0 });
   const legacy = JSON.stringify({ ...cooked, earnedAchievementIds: undefined });
   const reloaded = restoreKitchen(legacy);
   assert.deepEqual(reloaded.earnedAchievementIds, ['first-meal', 'one-pan']);

@@ -15,6 +15,7 @@ import {
   restoreIngredient,
   restoreKitchen,
   serializeKitchen,
+  type IngredientEntry,
   type LogMealInput,
 } from './kitchen-state';
 
@@ -22,7 +23,7 @@ type AppContextValue = {
   state: AppState;
   ready: boolean;
   startKitchen: (demo: boolean) => void;
-  addPantryItems: (ingredientIds: string[]) => void;
+  addPantryItems: (ingredients: IngredientEntry[]) => void;
   removePantryItem: (item: PantryItem) => void;
   restorePantryItem: (item: PantryItem) => void;
   togglePantryStatus: (item: PantryItem) => void;
@@ -79,8 +80,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((prev) => demo ? createInitialState(true) : { ...prev, started: true });
   }, []);
 
-  const addPantryItems = useCallback((ingredientIds: string[]) => {
-    setState((prev) => addIngredients(prev, ingredientIds));
+  const addPantryItems = useCallback((ingredients: IngredientEntry[]) => {
+    setState((prev) => addIngredients(prev, ingredients));
   }, []);
 
   const removePantryItem = useCallback((item: PantryItem) => {

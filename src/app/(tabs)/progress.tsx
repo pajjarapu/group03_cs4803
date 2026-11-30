@@ -140,7 +140,7 @@ export default function ProgressScreen() {
                 contentFit="cover"
               />
             ) : (
-              <DishArt recipeId={entry.recipeId} size={44} />
+              <DishArt recipeId={entry.recipeId} imageUrl={entry.imageUrl} size={44} />
             )}
             <View style={{ flex: 1 }}>
               <AppText variant="cardTitle">{entry.name}</AppText>

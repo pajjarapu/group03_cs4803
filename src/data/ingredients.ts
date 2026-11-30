@@ -23,6 +23,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'cream', name: 'Cream', category: 'Dairy & Eggs' },
   { id: 'yogurt', name: 'Greek yogurt', category: 'Dairy & Eggs' },
 
+  { id: 'chicken', name: 'Chicken', category: 'Meat & Fish' },
   { id: 'chicken-thighs', name: 'Chicken thighs', category: 'Meat & Fish' },
   { id: 'bacon', name: 'Bacon', category: 'Meat & Fish' },
 

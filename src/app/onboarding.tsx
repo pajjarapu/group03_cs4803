@@ -86,7 +86,7 @@ export default function OnboardingScreen() {
         <View style={{ gap: 9 }}>
           <AppText variant="section">Dietary preferences</AppText>
           <AppText variant="sub" color={colors.sub}>
-            Recipes can currently filter for vegetarian, vegan, or dairy-free meals. Other preferences are saved for reference.
+            Recipes can currently filter for vegetarian, vegan, dairy-free, and gluten-free meals. Other preferences are saved for reference.
           </AppText>
           <ChipRow>
             {DIETARY.map((label) => (
