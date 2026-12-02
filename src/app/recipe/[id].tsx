@@ -107,7 +107,7 @@ export default function RecipeScreen() {
         </View>
       </View>
       {recipe.description ? (
-        <AppText color={colors.sub} style={{ marginTop: 12 }}>{recipe.description}</AppText>
+        <AppText color={colors.sub} numberOfLines={3} style={{ marginTop: 12 }}>{recipe.description}</AppText>
       ) : null}
       <View style={{ marginTop: 13, gap: 7 }}>
         <AppText variant="eyebrow" color={colors.primary}>Equipment</AppText>
