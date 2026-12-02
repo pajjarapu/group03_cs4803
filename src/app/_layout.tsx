@@ -73,6 +73,7 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding" />
               <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
               <Stack.Screen name="recipe/[id]" />
+              <Stack.Screen name="cook/[id]" />
             </Stack>
             <AppOverlays />
           </ToastProvider>
