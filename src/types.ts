@@ -15,7 +15,11 @@ export type PantryItem = Ingredient & {
 };
 
 export type RecipeIngredient = {
+  /** Normalized ingredient id, used to match against the pantry. */
   id: string;
+  /** Display name from the recipe source, kept for ingredients outside the pantry catalog. */
+  name?: string;
+  category?: PantryCategory;
   amount: string;
 };
 
@@ -32,6 +36,13 @@ export type Recipe = {
   cleanupNote: string;
   ingredients: RecipeIngredient[];
   steps: string[];
+  /** Photo from TheMealDB. */
+  imageUrl?: string;
+  category?: string;
+  area?: string;
+  tags?: string[];
+  sourceUrl?: string;
+  youtubeUrl?: string;
 };
 
 export type CookLog = {
@@ -41,6 +52,7 @@ export type CookLog = {
   cookedAt: string;
   rating: number;
   photoUri?: string;
+  imageUrl?: string;
 };
 
 export type Preferences = {
@@ -62,6 +74,8 @@ export type AppState = {
   mealsCooked: number;
   recipesTried: number;
   triedRecipeIds: string[];
+  /** True once a one-pan or one-pot meal has been logged. */
+  onePanTried: boolean;
   avgRating: number;
   ratingsCount: number;
   history: CookLog[];

@@ -1,7 +1,5 @@
 import type { Ionicons } from '@expo/vector-icons';
 
-import { RECIPES_BY_ID } from '@/data/recipes';
-import { isOnePan } from '@/lib/kitchen';
 import type { AppState } from '@/types';
 
 type AchievementRule = {
@@ -36,10 +34,7 @@ export const ACHIEVEMENTS = [
     description: 'You cooked your first one-pan or one-pot meal.',
     icon: 'pizza',
     target: 1,
-    count: (state) => Number(state.triedRecipeIds.some((id) => {
-      const recipe = RECIPES_BY_ID[id];
-      return recipe && isOnePan(recipe);
-    })),
+    count: (state) => Number(state.onePanTried),
   },
   {
     id: 'pantry-pro',

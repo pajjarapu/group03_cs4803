@@ -11,13 +11,21 @@ export type RecipeMatch = {
   totalTracked: number;
 };
 
+/** Ingredients every kitchen is assumed to have, so they never count as missing. */
+export const ASSUMED_STAPLES = new Set(['salt', 'black-pepper', 'water']);
+
+export function isAssumedStaple(id: string): boolean {
+  return ASSUMED_STAPLES.has(id);
+}
+
 export function matchRecipe(recipe: Recipe, pantry: PantryItem[]): RecipeMatch {
   const byId = new Map(pantry.map((item) => [item.id, item]));
   const missing: string[] = [];
   const low: string[] = [];
+  const tracked = recipe.ingredients.filter((ingredient) => !isAssumedStaple(ingredient.id));
   let haveCount = 0;
 
-  for (const ingredient of recipe.ingredients) {
+  for (const ingredient of tracked) {
     const item = byId.get(ingredient.id);
     if (!item) {
       missing.push(ingredientName(ingredient));
@@ -28,9 +36,11 @@ export function matchRecipe(recipe: Recipe, pantry: PantryItem[]): RecipeMatch {
     }
   }
 
-  return { missing, low, haveCount, totalTracked: recipe.ingredients.length };
+  return { missing, low, haveCount, totalTracked: tracked.length };
 }
 
 export function ingredientName(ingredient: RecipeIngredient): string {
-  return INGREDIENTS_BY_ID[ingredient.id]?.name ?? ingredient.id.replace(/-/g, ' ');
+  return ingredient.name?.trim() ||
+    INGREDIENTS_BY_ID[ingredient.id]?.name ||
+    ingredient.id.replace(/-/g, ' ');
 }

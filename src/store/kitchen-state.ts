@@ -1,15 +1,20 @@
 import { INGREDIENTS_BY_ID, INITIAL_PANTRY } from '@/data/ingredients';
-import { RECIPES_BY_ID } from '@/data/recipes';
 import { eligibleAchievementIds } from '@/lib/achievements';
 import { addDays, currentStreak, dayKey } from '@/lib/dates';
-import type { AppState, PantryItem, PantryUpdate, Preferences } from '@/types';
+import type { AppState, Ingredient, PantryItem, PantryUpdate, Preferences } from '@/types';
 
 export type LogMealInput = {
   recipeId: string;
+  /** Display name captured from TheMealDB when the meal was logged. */
+  recipeName?: string;
+  recipeImageUrl?: string;
+  onePan?: boolean;
   updates: { ingredientId: string; status: PantryUpdate }[];
   rating: number;
   photoUri?: string;
 };
+
+export type IngredientEntry = string | Ingredient;
 
 const DEFAULT_PREFERENCES: Preferences = {
   dietary: [],
@@ -33,21 +38,22 @@ export function createInitialState(demo = false, now = new Date()): AppState {
     bestStreak: cookedDays.length,
     mealsCooked: demo ? 6 : 0,
     recipesTried: demo ? 2 : 0,
-    triedRecipeIds: demo ? ['garlic-butter-pasta', 'lemon-chicken'] : [],
+    triedRecipeIds: demo ? ['52772', '52795'] : [],
+    onePanTried: demo,
     avgRating: demo ? 4.5 : 0,
     ratingsCount: demo ? 2 : 0,
     history: demo ? [
       {
-        id: 'seed-garlic-pasta',
-        recipeId: 'garlic-butter-pasta',
-        name: 'Garlic Butter Pasta',
+        id: 'seed-teriyaki-casserole',
+        recipeId: '52772',
+        name: 'Teriyaki Chicken Casserole',
         cookedAt: addDays(now, -1).toISOString(),
         rating: 4,
       },
       {
-        id: 'seed-lemon-chicken',
-        recipeId: 'lemon-chicken',
-        name: 'One-Pan Lemon Chicken',
+        id: 'seed-chicken-handi',
+        recipeId: '52795',
+        name: 'Chicken Handi',
         cookedAt: addDays(now, -3).toISOString(),
         rating: 5,
       },
@@ -72,11 +78,19 @@ function awardAchievements(previous: AppState, next: AppState): AppState {
   };
 }
 
-export function addIngredients(prev: AppState, ingredientIds: string[]): AppState {
+function resolveIngredient(entry: IngredientEntry): Ingredient | undefined {
+  return typeof entry === 'string' ? INGREDIENTS_BY_ID[entry] : entry;
+}
+
+export function addIngredients(prev: AppState, entries: IngredientEntry[]): AppState {
   const existing = new Set(prev.pantry.map((item) => item.id));
-  const additions = [...new Set(ingredientIds)]
-    .filter((id) => INGREDIENTS_BY_ID[id] && !existing.has(id))
-    .map((id) => ({ ...INGREDIENTS_BY_ID[id], status: 'have' as const }));
+  const byId = new Map<string, Ingredient>();
+  for (const entry of entries) {
+    const ingredient = resolveIngredient(entry);
+    if (!ingredient?.id || existing.has(ingredient.id)) continue;
+    byId.set(ingredient.id, ingredient);
+  }
+  const additions = [...byId.values()].map((entry) => ({ ...entry, status: 'have' as const }));
   if (!additions.length) return prev;
   return awardAchievements(prev, { ...prev, started: true, pantry: [...prev.pantry, ...additions] });
 }
@@ -87,9 +101,10 @@ export function restoreIngredient(prev: AppState, item: PantryItem): AppState {
 }
 
 export function recordMeal(prev: AppState, input: LogMealInput, now = new Date()): AppState {
-  const recipe = RECIPES_BY_ID[input.recipeId];
-  if (!recipe) return prev;
+  if (!input.recipeId) return prev;
 
+  const recipeId = input.recipeId;
+  const recipeName = input.recipeName?.trim() || recipeId.replace(/-/g, ' ');
   const today = dayKey(now);
   const isNewDay = !prev.cookedDays.includes(today);
 
@@ -107,16 +122,17 @@ export function recordMeal(prev: AppState, input: LogMealInput, now = new Date()
   const avgRating = input.rating > 0
     ? (prev.avgRating * prev.ratingsCount + input.rating) / ratingsCount
     : prev.avgRating;
-  const isNewRecipe = !prev.triedRecipeIds.includes(recipe.id);
+  const isNewRecipe = !prev.triedRecipeIds.includes(recipeId);
 
   const history = [
     {
-      id: `${recipe.id}-${now.getTime()}-${mealsCooked}`,
-      recipeId: recipe.id,
-      name: recipe.name,
+      id: `${recipeId}-${now.getTime()}-${mealsCooked}`,
+      recipeId,
+      name: recipeName,
       cookedAt: now.toISOString(),
       rating: input.rating,
       photoUri: input.photoUri,
+      imageUrl: input.recipeImageUrl,
     },
     ...prev.history,
   ].slice(0, 20);
@@ -131,7 +147,8 @@ export function recordMeal(prev: AppState, input: LogMealInput, now = new Date()
     avgRating,
     ratingsCount,
     recipesTried: isNewRecipe ? prev.recipesTried + 1 : prev.recipesTried,
-    triedRecipeIds: isNewRecipe ? [...prev.triedRecipeIds, recipe.id] : prev.triedRecipeIds,
+    triedRecipeIds: isNewRecipe ? [...prev.triedRecipeIds, recipeId] : prev.triedRecipeIds,
+    onePanTried: prev.onePanTried || Boolean(input.onePan),
     history,
   });
 }
@@ -147,11 +164,16 @@ export function restoreKitchen(saved: string): AppState | null {
   if (!kitchen?.started || !Array.isArray(kitchen.pantry) || !Array.isArray(kitchen.cookedDays)) {
     return null;
   }
-  return {
+  const restored: AppState = {
     ...kitchen,
     prefs: { ...DEFAULT_PREFERENCES, ...kitchen.prefs },
-    earnedAchievementIds: kitchen.earnedAchievementIds ?? eligibleAchievementIds(kitchen),
+    onePanTried: kitchen.onePanTried ?? kitchen.earnedAchievementIds?.includes('one-pan') ?? false,
+    earnedAchievementIds: kitchen.earnedAchievementIds ?? [],
     celebration: null,
     logSheetRecipeId: null,
+  };
+  return {
+    ...restored,
+    earnedAchievementIds: kitchen.earnedAchievementIds ?? eligibleAchievementIds(restored),
   };
 }

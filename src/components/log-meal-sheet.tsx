@@ -14,12 +14,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RECIPES_BY_ID } from '@/data/recipes';
+import { isOnePan } from '@/lib/kitchen';
 import { ingredientName } from '@/lib/pantry';
 import { useApp } from '@/store/app-store';
+import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-import type { PantryUpdate } from '@/types';
+import type { PantryUpdate, Recipe } from '@/types';
 
 import { useAnimatedValue } from '@/lib/use-animated-value';
 
@@ -37,23 +38,23 @@ const DEDUCTION_OPTIONS: { label: string; value: PantryUpdate }[] = [
 
 export function LogMealSheet() {
   const { state, closeLogMeal } = useApp();
+  const { recipesById } = useRecipeCatalog();
   const recipeId = state.logSheetRecipeId;
-  const recipe = recipeId ? RECIPES_BY_ID[recipeId] : undefined;
+  const recipe = recipeId ? recipesById[recipeId] : undefined;
 
   if (!recipe) return null;
 
-  return <LogMealContent key={recipe.id} recipeId={recipe.id} onClosed={closeLogMeal} />;
+  return <LogMealContent key={recipe.id} recipe={recipe} onClosed={closeLogMeal} />;
 }
 
-function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: () => void }) {
+function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => void }) {
   const { state, logMeal } = useApp();
   const { showToast } = useToast();
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-
-  const recipe = RECIPES_BY_ID[recipeId];
+  const recipeId = recipe.id;
 
   const [photoUri, setPhotoUri] = useState<string | undefined>();
   const [rating, setRating] = useState(0);
@@ -138,6 +139,9 @@ function LogMealContent({ recipeId, onClosed }: { recipeId: string; onClosed: ()
     dismiss(() => {
       logMeal({
         recipeId,
+        recipeName: recipe.name,
+        recipeImageUrl: recipe.imageUrl,
+        onePan: isOnePan(recipe),
         updates: Object.entries(updates).map(([ingredientId, status]) => ({
           ingredientId,
           status,

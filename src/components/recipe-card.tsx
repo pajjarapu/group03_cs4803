@@ -30,7 +30,7 @@ export function RecipeCard({ recipe, match, variant = 'feed', onPress, onDismiss
         accessibilityLabel={`${recipe.name}. ${recipe.minutes} minutes. ${recipe.panLabel}. ${status}.`}
         onPress={onPress}
         style={({ pressed }) => [styles.main, { opacity: pressed ? 0.7 : 1 }]}>
-        <DishArt recipeId={recipe.id} size={variant === 'compact' ? 62 : 78} />
+        <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={variant === 'compact' ? 62 : 78} />
         <View style={styles.copy}>
           <AppText variant="cardTitle" style={{ fontSize: 17, lineHeight: 21 }}>{recipe.name}</AppText>
           <AppText variant="meta" color={colors.sub}>{recipe.minutes} min · {recipe.difficulty} · {recipe.cleanupNote}</AppText>

@@ -10,10 +10,12 @@ import { Chip, ChipRow } from '@/components/chip';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
+import { RecipeSourceNotice } from '@/components/recipe-source-notice';
 import { useToast } from '@/components/toast';
 import { currentStreak, lastSevenDays, relativeDay } from '@/lib/dates';
 import { isOnePan, isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
+import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Brand, Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -29,6 +31,7 @@ export default function HomeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { state, ready: kitchenReady, hideRecipe, showRecipe } = useApp();
+  const { recipes } = useRecipeCatalog();
   const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const wide = kitchenReady && width >= 900;
@@ -37,7 +40,7 @@ export default function HomeScreen() {
   const weekCount = week.filter((day) => day.cooked).length;
   const streak = currentStreak(state.cookedDays);
   const lastCook = state.history[0];
-  const matches = kitchenMatches(state).filter(({ recipe }) =>
+  const matches = kitchenMatches(state, recipes).filter(({ recipe }) =>
     recipe.minutes <= timeLimit(state.prefs.time) && !isRecipeHidden(state, recipe.id),
   ).sort((a, b) =>
     a.match.missing.length - b.match.missing.length ||
@@ -50,9 +53,7 @@ export default function HomeScreen() {
     (!selected.includes('quick') || recipe.minutes <= 30) &&
     (!selected.includes('one-pan') || isOnePan(recipe)),
   );
-  const pick = state.pantry.length > 0
-    ? ready.find(({ recipe }) => recipe.id === 'tomato-egg-skillet') ?? ready[0] ?? matches[0]
-    : undefined;
+  const pick = state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined;
   const openRecipe = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
 
   return (
@@ -61,6 +62,7 @@ export default function HomeScreen() {
         <Wordmark />
         {state.demo && <AppText variant="label" color={colors.badgeFg} style={[styles.demo, { backgroundColor: colors.badgeBg }]}>Demo kitchen</AppText>}
       </View>
+      <RecipeSourceNotice />
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
         <View style={styles.heroCopy}>
           <AppText accessibilityRole="header" variant="display" style={wide ? styles.wideTitle : styles.title}>
@@ -79,7 +81,7 @@ export default function HomeScreen() {
         </View>
         {pick && (
           <View style={[styles.pick, wide && { width: '38%' }, { backgroundColor: colors.warm, borderColor: colors.line }]}>
-            <DishArt recipeId={pick.recipe.id} size={wide ? 94 : 68} />
+            <DishArt recipeId={pick.recipe.id} imageUrl={pick.recipe.imageUrl} size={wide ? 94 : 68} />
             <View style={{ flex: 1, gap: 4 }}>
               <AppText variant="eyebrow" color={colors.sub}>
                 {pick.match.missing.length || pick.match.low.length ? 'Closest match' : 'Tonight’s pick'} ✦

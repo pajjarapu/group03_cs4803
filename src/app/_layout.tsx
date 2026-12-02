@@ -16,6 +16,7 @@ import { useEffect } from 'react';
 import { AppOverlays } from '@/components/overlays';
 import { ToastProvider } from '@/components/toast';
 import { AppProvider } from '@/store/app-store';
+import { RecipeCatalogProvider } from '@/store/recipe-catalog';
 import { useTheme } from '@/theme/use-theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -60,20 +61,22 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <AppProvider>
-        <ToastProvider>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.bg },
-            }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="onboarding" />
-            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-            <Stack.Screen name="recipe/[id]" />
-          </Stack>
-          <AppOverlays />
-        </ToastProvider>
+        <RecipeCatalogProvider>
+          <ToastProvider>
+            <StatusBar style={isDark ? 'light' : 'dark'} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.bg },
+              }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="onboarding" />
+              <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+              <Stack.Screen name="recipe/[id]" />
+            </Stack>
+            <AppOverlays />
+          </ToastProvider>
+        </RecipeCatalogProvider>
       </AppProvider>
     </ThemeProvider>
   );

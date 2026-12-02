@@ -17,8 +17,9 @@ const dishes: Record<string, { symbol: string; color: string }> = {
   'one-pot-tomato-pasta': { symbol: '🍝', color: '#F9E6B9' },
 };
 
-export function DishArt({ recipeId, size = 76, style }: {
+export function DishArt({ recipeId, imageUrl, size = 76, style }: {
   recipeId: string;
+  imageUrl?: string;
   size?: number;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -29,7 +30,9 @@ export function DishArt({ recipeId, size = 76, style }: {
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       style={[styles.tile, { width: size, height: size, backgroundColor: dish.color }, style]}>
-      {recipeId === 'tomato-egg-skillet' ? (
+      {imageUrl ? (
+        <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      ) : recipeId === 'tomato-egg-skillet' ? (
         <Image source={skilletArt} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : (
         <View style={[styles.plate, { width: size * 0.72, height: size * 0.72 }]}>

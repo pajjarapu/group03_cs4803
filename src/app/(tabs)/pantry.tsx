@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -9,11 +9,13 @@ import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
-import { CATEGORY_ORDER, INGREDIENTS } from '@/data/ingredients';
+import { CATEGORY_ORDER } from '@/data/ingredients';
+import { ingredientsFromRecipes } from '@/lib/meal-db';
 import { useApp } from '@/store/app-store';
+import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-import type { PantryItem } from '@/types';
+import type { Ingredient, PantryItem } from '@/types';
 
 type Filter = 'all' | 'low' | 'produce' | 'dairy' | 'meat' | 'pantry';
 
@@ -30,7 +32,9 @@ export default function PantryScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { state, addPantryItems, removePantryItem, restorePantryItem, togglePantryStatus } = useApp();
+  const { recipes } = useRecipeCatalog();
   const { showToast } = useToast();
+  const ingredientCatalog = useMemo(() => ingredientsFromRecipes(recipes), [recipes]);
 
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(state.pantry.length === 0);
@@ -42,7 +46,7 @@ export default function PantryScreen() {
   const lowCount = state.pantry.filter((item) => item.status === 'low').length;
 
   const normalizedQuery = query.trim().toLowerCase();
-  const available = INGREDIENTS.filter((ingredient) => !pantryIds.has(ingredient.id));
+  const available = ingredientCatalog.filter((ingredient) => !pantryIds.has(ingredient.id));
   const starterItems = ['eggs', 'tomato', 'spinach', 'butter', 'pasta', 'rice', 'garlic', 'onion'];
   const suggestions = available
     .filter((ingredient) => !normalizedQuery || ingredient.name.toLowerCase().includes(normalizedQuery))
@@ -62,11 +66,15 @@ export default function PantryScreen() {
       showToast('Tick at least one ingredient first');
       return;
     }
-    const names = selected.map(
-      (id) => INGREDIENTS.find((ingredient) => ingredient.id === id)?.name ?? id,
-    );
-    addPantryItems(selected);
-    showToast(`Added ${names.join(' and ')} to your pantry`);
+    const selectedIngredients = selected
+      .map((id) => ingredientCatalog.find((ingredient) => ingredient.id === id))
+      .filter((ingredient): ingredient is Ingredient => Boolean(ingredient));
+    if (!selectedIngredients.length) {
+      showToast('Those ingredients are no longer available');
+      return;
+    }
+    addPantryItems(selectedIngredients);
+    showToast(`Added ${selectedIngredients.map(({ name }) => name).join(' and ')} to your pantry`);
     setSelected([]);
     setQuery('');
     setOpen(false);
@@ -74,7 +82,7 @@ export default function PantryScreen() {
     Keyboard.dismiss();
   };
 
-  const catalogOrder = new Map(INGREDIENTS.map((ingredient, index) => [ingredient.id, index]));
+  const catalogOrder = new Map(ingredientCatalog.map((ingredient, index) => [ingredient.id, index]));
   const filteredPantry = state.pantry.filter((item) => {
     if (filter === 'all') return true;
     if (filter === 'low') return item.status === 'low';
