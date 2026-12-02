@@ -100,12 +100,16 @@ export async function lookupRecipe(id: string): Promise<Recipe | null> {
 }
 
 /**
- * Load a starter catalog from the first page of recipes plus a handful of
- * random mains. The API caps per_page by plan, so the exact size varies.
+ * Load a starter catalog from the quickest mains plus a handful of random
+ * mains. Sorting the list by prep time avoids an alphabetically biased pool
+ * (recipeapi.io defaults to name ascending). The API caps per_page by plan, so
+ * the exact list size varies.
  */
-export async function fetchRecipeCatalog(randomRecipes = 6): Promise<Recipe[]> {
+export async function fetchRecipeCatalog(randomRecipes = 8): Promise<Recipe[]> {
   const requests: Promise<RecipeListResponse | RecipeDetailResponse>[] = [
-    fetchJson<RecipeListResponse>('/recipes?per_page=24&page=1'),
+    fetchJson<RecipeListResponse>(
+      '/recipes?per_page=24&page=1&meal_type=main&sort=prep_time&order=asc',
+    ),
     ...Array.from({ length: randomRecipes }, () =>
       fetchJson<RecipeDetailResponse>('/recipes/random?meal_type=main'),
     ),
