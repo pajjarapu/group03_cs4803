@@ -202,9 +202,6 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
             contentContainerStyle={{ paddingBottom: 8 }}
             keyboardShouldPersistTaps="handled">
             <AppText variant="subheading">Nice work, chef!</AppText>
-            <AppText variant="sub" color={colors.sub} style={{ marginTop: 4 }}>
-              Mark anything you used up or are running low on.
-            </AppText>
 
             <AppText variant="item" weight="semibold" style={styles.sectionTitle}>
               Pantry update

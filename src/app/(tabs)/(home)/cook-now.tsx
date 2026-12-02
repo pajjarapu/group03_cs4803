@@ -38,7 +38,6 @@ export default function CookNowScreen() {
     <Page scroll topPadding={22}>
       <TextLink label="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
       <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 6 }}>See what you can cook with the ingredients and equipment you have.</AppText>
       <RecipeSourceNotice />
       <View style={{ marginTop: 16 }}>
         <ChipRow>
@@ -47,12 +46,9 @@ export default function CookNowScreen() {
           <Chip label="One pan" selected={onePan} onPress={() => setOnePan(!onePan)} />
         </ChipRow>
       </View>
-      <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.lg, padding: 14, marginTop: 16, gap: 8 }}>
-        <AppText variant="meta">Salt, pepper, and water are assumed on hand. Recipes come from TheMealDB; check quantities before you start.</AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18 }}>
-          <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
-          <TextLink label="Shuffle recipes" onPress={refresh} />
-        </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 14 }}>
+        <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
+        <TextLink label="Shuffle recipes" onPress={refresh} />
       </View>
       <View style={{ marginTop: 16, gap: 8 }}>
         <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
