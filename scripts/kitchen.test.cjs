@@ -33,7 +33,7 @@ const { addIngredients, createInitialState, recordMeal, restoreKitchen, serializ
 
 const tomatoSkillet = 'tomato-egg-skillet';
 
-// MealDB-shaped fixtures keep these tests deterministic without a network call.
+// Recipe fixtures keep these tests deterministic without a network call.
 const RECIPES = [
   {
     id: tomatoSkillet, name: 'Tomato Egg Skillet', minutes: 15, difficulty: 'Easy',

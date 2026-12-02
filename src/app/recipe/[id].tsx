@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -61,9 +60,9 @@ export default function RecipeScreen() {
         <AppText color={colors.sub}>
           {failed
             ? catalogStatus === 'error'
-              ? `TheMealDB could not be reached. ${catalogError ?? ''}`.trim()
-              : 'This recipe is no longer available from TheMealDB.'
-            : 'Fetching the ingredients and method from TheMealDB.'}
+              ? `The Recipe API could not be reached. ${catalogError ?? ''}`.trim()
+              : 'This recipe is no longer available from the Recipe API.'
+            : 'Fetching the ingredients and method from recipeapi.io.'}
         </AppText>
         {failed ? (
           <>
@@ -81,9 +80,11 @@ export default function RecipeScreen() {
   const match = matchRecipe(recipe, state.pantry);
   const ingredients = showAllIngredients ? recipe.ingredients : recipe.ingredients.slice(0, 5);
   const panel = { backgroundColor: colors.surface, borderColor: colors.line };
-  const openSource = () => {
-    if (recipe.sourceUrl) Linking.openURL(recipe.sourceUrl).catch(() => undefined);
-  };
+  const facts = [
+    recipe.servings ? `Serves ${recipe.servings}` : null,
+    recipe.calories ? `${recipe.calories} kcal` : null,
+    recipe.protein ? `${recipe.protein}g protein` : null,
+  ].filter(Boolean).join(' · ');
 
   return (
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
@@ -102,8 +103,12 @@ export default function RecipeScreen() {
             {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
           </View>
           <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
+          {facts ? <AppText variant="meta" color={colors.sub}>{facts}</AppText> : null}
         </View>
       </View>
+      {recipe.description ? (
+        <AppText color={colors.sub} style={{ marginTop: 12 }}>{recipe.description}</AppText>
+      ) : null}
       <View style={{ marginTop: 13, gap: 7 }}>
         <AppText variant="eyebrow" color={colors.primary}>Equipment</AppText>
         <View style={styles.inline}>
@@ -162,17 +167,6 @@ export default function RecipeScreen() {
               <AppText style={{ flex: 1 }}>{step}</AppText>
             </View>
           ))}
-          {(recipe.sourceUrl || recipe.youtubeUrl) && (
-            <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap', marginTop: 4 }}>
-              {recipe.sourceUrl && <TextLink label="Original recipe" onPress={openSource} />}
-              {recipe.youtubeUrl && (
-                <TextLink
-                  label="Watch on YouTube"
-                  onPress={() => Linking.openURL(recipe.youtubeUrl!).catch(() => undefined)}
-                />
-              )}
-            </View>
-          )}
         </View>
       </View>
     </Page>

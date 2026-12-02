@@ -15,7 +15,7 @@ const screens = [
   ['/pantry', [/Your pantry/, /Eggs/]],
   ['/home', [/cooking tonight/, /Add ingredients/]],
   ['/cook-now', [/Find a recipe/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
-  ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
+  ['/recipe/449', [/Loading recipe/, /recipeapi\.io/], { id: '449' }],
   ['/progress', [/Your cooking wins/, /Achievements/, /10 Recipes/]],
   ['/settings', [/Kitchen settings/, /Reset kitchen/]],
 ];

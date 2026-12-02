@@ -8,7 +8,11 @@ import {
   type ReactNode,
 } from 'react';
 
-import { fetchMealCatalog, getCachedRecipe, lookupMeal } from '@/lib/meal-db';
+import {
+  fetchRecipeCatalog,
+  getCachedRecipe,
+  lookupRecipe as lookupRecipeFromApi,
+} from '@/lib/recipe-api';
 import type { Recipe } from '@/types';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
@@ -37,7 +41,7 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
   const load = useCallback(() => {
     let active = true;
 
-    fetchMealCatalog()
+    fetchRecipeCatalog()
       .then((loaded) => {
         if (!active) return;
         setRecipes(loaded);
@@ -48,7 +52,7 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
         setError(
           reason instanceof Error && reason.message
             ? reason.message
-            : 'Could not reach TheMealDB.',
+            : 'Could not reach the Recipe API.',
         );
         setStatus('error');
       });
@@ -82,7 +86,7 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
       return cached;
     }
 
-    const recipe = await lookupMeal(id);
+    const recipe = await lookupRecipeFromApi(id);
     if (recipe) registerRecipe(recipe);
     return recipe;
   }, [registerRecipe]);

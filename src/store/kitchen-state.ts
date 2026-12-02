@@ -5,7 +5,7 @@ import type { AppState, Ingredient, PantryItem, PantryUpdate, Preferences } from
 
 export type LogMealInput = {
   recipeId: string;
-  /** Display name captured from TheMealDB when the meal was logged. */
+  /** Display name captured from the Recipe API when the meal was logged. */
   recipeName?: string;
   recipeImageUrl?: string;
   onePan?: boolean;
@@ -38,22 +38,22 @@ export function createInitialState(demo = false, now = new Date()): AppState {
     bestStreak: cookedDays.length,
     mealsCooked: demo ? 6 : 0,
     recipesTried: demo ? 2 : 0,
-    triedRecipeIds: demo ? ['52772', '52795'] : [],
+    triedRecipeIds: demo ? ['449', '1'] : [],
     onePanTried: demo,
     avgRating: demo ? 4.5 : 0,
     ratingsCount: demo ? 2 : 0,
     history: demo ? [
       {
-        id: 'seed-teriyaki-casserole',
-        recipeId: '52772',
-        name: 'Teriyaki Chicken Casserole',
+        id: 'seed-beef-tostadas',
+        recipeId: '449',
+        name: 'Beef Tostadas',
         cookedAt: addDays(now, -1).toISOString(),
         rating: 4,
       },
       {
-        id: 'seed-chicken-handi',
-        recipeId: '52795',
-        name: 'Chicken Handi',
+        id: 'seed-chicken-curry',
+        recipeId: '1',
+        name: 'Chicken Curry',
         cookedAt: addDays(now, -3).toISOString(),
         rating: 5,
       },

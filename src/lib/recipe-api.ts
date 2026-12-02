@@ -2,30 +2,49 @@ import { INGREDIENTS, INGREDIENTS_BY_ID } from '@/data/ingredients';
 import type { Ingredient, PantryCategory, Recipe, RecipeIngredient } from '@/types';
 
 /**
- * TheMealDB client.
+ * recipeapi.io client.
  *
- * The app used to ship hand-written recipes. Everything now comes from the
- * public TheMealDB API (https://www.themealdb.com/documentation). The free
- * "1" key is used unless EXPO_PUBLIC_MEALDB_API_KEY is set.
+ * Docs: https://recipeapi.io/docs/api-reference/
+ * The key is read from EXPO_PUBLIC_RECIPE_API_KEY so it can be injected from
+ * GitHub Actions or a local .env.local file.
  */
 
-const API_KEY = process.env.EXPO_PUBLIC_MEALDB_API_KEY ?? '1';
-const BASE_URL = `https://www.themealdb.com/api/json/v1/${API_KEY}`;
+const API_KEY = process.env.EXPO_PUBLIC_RECIPE_API_KEY?.trim() ?? '';
+const BASE_URL = 'https://recipeapi.io/api/v1';
 const REQUEST_TIMEOUT_MS = 12_000;
 
-export type MealDbMeal = Record<string, string | null | undefined> & {
-  idMeal: string;
-  strMeal: string;
-  strCategory?: string | null;
-  strArea?: string | null;
-  strInstructions?: string | null;
-  strMealThumb?: string | null;
-  strTags?: string | null;
-  strYoutube?: string | null;
-  strSource?: string | null;
+export type RecipeApiIngredient = {
+  id?: number;
+  name?: string | null;
+  category?: string | null;
+  quantity?: number | string | null;
+  unit?: string | null;
+  optional?: boolean | null;
 };
 
-type MealsResponse = { meals: MealDbMeal[] | null };
+export type RecipeApiRecipe = {
+  id: number;
+  name: string;
+  description?: string | null;
+  difficulty?: string | null;
+  meal_type?: string | null;
+  cuisine?: string | null;
+  dietary_tags?: string[] | null;
+  servings?: number | null;
+  prep_time?: number | null;
+  cook_time?: number | null;
+  calories_per_serving?: number | null;
+  protein?: number | null;
+  instructions?: string[] | null;
+  ingredients?: RecipeApiIngredient[] | null;
+  image?: string | null;
+  image_url?: string | null;
+  source_url?: string | null;
+};
+
+type RecipeListResponse = { data: RecipeApiRecipe[] };
+type RecipeDetailResponse = { data: RecipeApiRecipe };
+type ApiErrorResponse = { error?: { code?: string; message?: string } };
 
 const recipeCache = new Map<string, Recipe>();
 
@@ -39,17 +58,32 @@ export function getCachedRecipe(id: string): Recipe | undefined {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
+  if (!API_KEY) {
+    throw new Error('Recipe API key is missing. Set EXPO_PUBLIC_RECIPE_API_KEY.');
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
-    const response = await fetch(BASE_URL + path, { signal: controller.signal });
+    const response = await fetch(BASE_URL + path, {
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    });
+    const payload = (await response.json().catch(() => null)) as T | ApiErrorResponse | null;
+
     if (!response.ok) {
-      throw new Error(`TheMealDB responded with ${response.status}`);
+      const message = (payload as ApiErrorResponse | null)?.error?.message;
+      throw new Error(message || `Recipe API responded with ${response.status}`);
     }
-    return (await response.json()) as T;
+
+    return payload as T;
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('TheMealDB took too long to respond');
+      throw new Error('Recipe API took too long to respond');
     }
     throw error;
   } finally {
@@ -57,61 +91,70 @@ async function fetchJson<T>(path: string): Promise<T> {
   }
 }
 
-export async function lookupMeal(id: string): Promise<Recipe | null> {
+export async function lookupRecipe(id: string): Promise<Recipe | null> {
   const cached = recipeCache.get(id);
   if (cached) return cached;
 
-  const data = await fetchJson<MealsResponse>(`/lookup.php?i=${encodeURIComponent(id)}`);
-  const meal = data.meals?.[0];
-  return meal ? cacheRecipe(mapMealToRecipe(meal)) : null;
+  const data = await fetchJson<RecipeDetailResponse>(`/recipes/${encodeURIComponent(id)}`);
+  return data.data ? cacheRecipe(mapApiRecipe(data.data)) : null;
 }
 
 /**
- * Load a varied starter catalog. TheMealDB caps text searches at 25 results,
- * so the latest additions plus a handful of random meals gives the feed enough
- * variety without pulling the whole database into the app.
+ * Load a starter catalog from the first page of recipes plus a handful of
+ * random mains. The API caps per_page by plan, so the exact size varies.
  */
-export async function fetchMealCatalog(randomMeals = 12): Promise<Recipe[]> {
-  const requests: Promise<MealsResponse>[] = [
-    fetchJson<MealsResponse>('/search.php?s='),
-    ...Array.from({ length: randomMeals }, () => fetchJson<MealsResponse>('/random.php')),
+export async function fetchRecipeCatalog(randomRecipes = 6): Promise<Recipe[]> {
+  const requests: Promise<RecipeListResponse | RecipeDetailResponse>[] = [
+    fetchJson<RecipeListResponse>('/recipes?per_page=24&page=1'),
+    ...Array.from({ length: randomRecipes }, () =>
+      fetchJson<RecipeDetailResponse>('/recipes/random?meal_type=main'),
+    ),
   ];
 
   const settled = await Promise.allSettled(requests);
-  const meals = settled.flatMap((result) =>
-    result.status === 'fulfilled' ? (result.value.meals ?? []) : [],
-  );
+  const apiRecipes: RecipeApiRecipe[] = [];
 
-  if (meals.length === 0) {
+  for (const result of settled) {
+    if (result.status !== 'fulfilled') continue;
+    const data = result.value.data;
+    if (Array.isArray(data)) apiRecipes.push(...data);
+    else if (data) apiRecipes.push(data);
+  }
+
+  if (apiRecipes.length === 0) {
     const reason = settled.find((result) => result.status === 'rejected');
     throw reason?.status === 'rejected' && reason.reason instanceof Error
       ? reason.reason
-      : new Error('No recipes came back from TheMealDB');
+      : new Error('No recipes came back from the Recipe API');
   }
 
   const byId = new Map<string, Recipe>();
-  for (const meal of meals) {
-    if (!meal?.idMeal || !meal.strMeal) continue;
-    byId.set(meal.idMeal, mapMealToRecipe(meal));
+  for (const apiRecipe of apiRecipes) {
+    if (!apiRecipe?.id || !apiRecipe.name) continue;
+    byId.set(String(apiRecipe.id), mapApiRecipe(apiRecipe));
   }
   return [...byId.values()].map(cacheRecipe);
 }
 
-export function mapMealToRecipe(meal: MealDbMeal): Recipe {
-  const ingredients = parseIngredients(meal);
-  const steps = parseSteps(meal.strInstructions);
-  const tools = inferTools(`${meal.strInstructions ?? ''} ${meal.strMeal}`);
-  const tags = (meal.strTags ?? '')
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-  const minutes = estimateMinutes(meal.strInstructions, ingredients.length, steps.length);
+export function mapApiRecipe(input: RecipeApiRecipe): Recipe {
+  const steps = normalizeSteps(input.instructions);
+  const tools = inferTools(`${steps.join(' ')} ${input.name}`);
+  const ingredients = parseApiIngredients(input.ingredients);
+  const prep = Number(input.prep_time) || 0;
+  const cook = Number(input.cook_time) || 0;
+  const totalTime = prep + cook;
+  const minutes = totalTime > 0
+    ? clamp(Math.round(totalTime), 5, 240)
+    : estimateMinutes(steps.join(' '), ingredients.length, steps.length);
+  const tags = (input.dietary_tags ?? [])
+    .map((tag) => formatLabel(tag))
+    .filter((tag): tag is string => Boolean(tag));
 
   return {
-    id: meal.idMeal,
-    name: meal.strMeal.trim(),
+    id: String(input.id),
+    name: input.name.trim(),
     minutes,
-    difficulty: steps.length <= 6 && ingredients.length <= 10 ? 'Easy' : 'Medium',
+    difficulty: mapDifficulty(input.difficulty, steps.length),
     rating: 0,
     ratingCount: 0,
     panLabel: panLabelForTools(tools),
@@ -119,29 +162,36 @@ export function mapMealToRecipe(meal: MealDbMeal): Recipe {
     cleanupNote: cleanupNoteForTools(tools),
     ingredients,
     steps,
-    imageUrl: meal.strMealThumb?.trim() || undefined,
-    category: meal.strCategory?.trim() || undefined,
-    area: meal.strArea?.trim() || undefined,
+    description: input.description?.trim() || undefined,
+    servings: input.servings ?? undefined,
+    calories: input.calories_per_serving ?? undefined,
+    protein: input.protein ?? undefined,
+    imageUrl: input.image_url?.trim() || input.image?.trim() || undefined,
+    category: formatLabel(input.meal_type),
+    area: formatLabel(input.cuisine),
     tags: tags.length ? tags : undefined,
-    sourceUrl: meal.strSource?.trim() || `https://www.themealdb.com/meal/${meal.idMeal}`,
-    youtubeUrl: meal.strYoutube?.trim() || undefined,
+    sourceUrl: input.source_url?.trim() || undefined,
   };
 }
 
-export function parseIngredients(meal: MealDbMeal): RecipeIngredient[] {
+export function parseApiIngredients(
+  input: RecipeApiIngredient[] | null | undefined,
+): RecipeIngredient[] {
   const byId = new Map<string, RecipeIngredient>();
 
-  for (let index = 1; index <= 20; index += 1) {
-    const rawName = meal[`strIngredient${index}`]?.trim();
+  for (const ingredient of input ?? []) {
+    const rawName = ingredient?.name?.trim();
     if (!rawName) continue;
 
-    const rawMeasure = meal[`strMeasure${index}`]?.trim() || '';
     const resolved = resolveIngredient(rawName);
+    const amount = formatAmount(ingredient.quantity, ingredient.unit) +
+      (ingredient.optional ? ' (optional)' : '');
+    const category = mapApiCategory(ingredient.category) ?? resolved.category;
     const existing = byId.get(resolved.id);
 
     if (existing) {
-      const amounts = [existing.amount, rawMeasure].filter(
-        (amount) => amount && amount.toLowerCase() !== 'to taste',
+      const amounts = [existing.amount, amount].filter(
+        (entry) => entry && entry.toLowerCase() !== 'to taste',
       );
       existing.amount = amounts.length ? amounts.join(' + ') : 'to taste';
       continue;
@@ -150,12 +200,51 @@ export function parseIngredients(meal: MealDbMeal): RecipeIngredient[] {
     byId.set(resolved.id, {
       id: resolved.id,
       name: resolved.name,
-      category: resolved.category,
-      amount: rawMeasure || 'to taste',
+      category,
+      amount,
     });
   }
 
   return [...byId.values()];
+}
+
+function formatAmount(quantity: number | string | null | undefined, unit: string | null | undefined): string {
+  const amount = quantity === null || quantity === undefined || quantity === ''
+    ? ''
+    : String(quantity);
+  const unitText = unit?.trim() ?? '';
+
+  if (amount && unitText) return `${amount} ${unitText}`;
+  return amount || unitText || 'to taste';
+}
+
+function normalizeSteps(instructions: string[] | null | undefined): string[] {
+  const steps = (instructions ?? []).map(finishStep).filter(Boolean);
+  return steps.length ? steps : ['No method was provided for this recipe.'];
+}
+
+function mapDifficulty(value: string | null | undefined, stepCount: number): Recipe['difficulty'] {
+  if (value === 'easy') return 'Easy';
+  if (value === 'hard') return 'Hard';
+  if (value === 'medium') return 'Medium';
+  return stepCount <= 6 ? 'Easy' : 'Medium';
+}
+
+function formatLabel(value: string | null | undefined): string | undefined {
+  const clean = value?.trim();
+  return clean ? titleCase(clean.replace(/[_-]+/g, ' ')) : undefined;
+}
+
+function mapApiCategory(category: string | null | undefined): PantryCategory | undefined {
+  const value = category?.toLowerCase().replace(/[_-]+/g, ' ');
+  if (!value) return undefined;
+  if (/meat|poultry|seafood|fish/.test(value)) return 'Meat & Fish';
+  if (/dairy|egg|cheese/.test(value)) return 'Dairy & Eggs';
+  if (/vegetable|fruit|herb|produce|fresh/.test(value)) return 'Produce';
+  if (/spice|grain|pantry|condiment|sauce|baking|oil|nut|seed|legume/.test(value)) {
+    return 'Pantry';
+  }
+  return undefined;
 }
 
 type ResolvedIngredient = {
@@ -248,8 +337,7 @@ function resolveKnownId(slug: string): string | undefined {
   if (INGREDIENTS_BY_ID[singular]) return singular;
   if (INGREDIENTS_BY_ID[INGREDIENT_ALIASES[singular] ?? '']) return INGREDIENT_ALIASES[singular];
 
-  // Match known pantry names inside longer MealDB labels such as
-  // "finely chopped onion" or "free range eggs".
+  // Match known pantry names inside longer labels such as "finely chopped onion".
   for (const ingredient of INGREDIENTS) {
     const knownSlug = slugify(ingredient.name);
     if (hasWord(slug, knownSlug)) return ingredient.id;
@@ -370,28 +458,6 @@ export function estimateMinutes(
 
   const estimate = 10 + ingredientCount * 2 + stepCount * 3;
   return clamp(Math.round(estimate / 5) * 5, 10, 120);
-}
-
-export function parseSteps(instructions: string | null | undefined): string[] {
-  const text = (instructions ?? '').replace(/\r\n?/g, '\n').trim();
-  if (!text) return ['No method was provided for this recipe.'];
-
-  const lines = text
-    .split(/\n+/)
-    .map((line) => line.replace(/^\s*(?:step\s*)?\d+[).:\-]?\s*/i, '').trim())
-    .filter((line) => line.length > 0);
-
-  const chunks = lines.flatMap((line) => {
-    if (line.length <= 220) return [line];
-    const sentences = line.split(/(?<=[.!?])\s+/).filter(Boolean);
-    const grouped: string[] = [];
-    for (let index = 0; index < sentences.length; index += 2) {
-      grouped.push(sentences.slice(index, index + 2).join(' '));
-    }
-    return grouped;
-  });
-
-  return chunks.slice(0, 14).map(finishStep);
 }
 
 function finishStep(step: string): string {

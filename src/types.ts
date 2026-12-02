@@ -27,7 +27,7 @@ export type Recipe = {
   id: string;
   name: string;
   minutes: number;
-  difficulty: 'Easy' | 'Medium';
+  difficulty: 'Easy' | 'Medium' | 'Hard';
   rating: number;
   ratingCount: number;
   /** Human label for the cookware count, e.g. "1 pan" or "2 tools". */
@@ -36,7 +36,11 @@ export type Recipe = {
   cleanupNote: string;
   ingredients: RecipeIngredient[];
   steps: string[];
-  /** Photo from TheMealDB. */
+  description?: string;
+  servings?: number;
+  calories?: number;
+  protein?: number;
+  /** Optional photo from a recipe source. The built-in API has no images. */
   imageUrl?: string;
   category?: string;
   area?: string;

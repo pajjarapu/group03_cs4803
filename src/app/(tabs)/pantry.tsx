@@ -10,7 +10,7 @@ import { Page } from '@/components/page';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { CATEGORY_ORDER } from '@/data/ingredients';
-import { ingredientsFromRecipes } from '@/lib/meal-db';
+import { ingredientsFromRecipes } from '@/lib/recipe-api';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Fonts, Radius } from '@/theme/tokens';
