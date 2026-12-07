@@ -6,7 +6,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Badge } from '@/components/badge';
-import { PrimaryButton, TextLink } from '@/components/button';
+import { BackButton, PrimaryButton, TextLink } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { ingredientName, isAssumedStaple, matchRecipe } from '@/lib/pantry';
@@ -88,7 +88,7 @@ export default function RecipeScreen() {
   return (
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
-      <TextLink label="Back to recipes" onPress={goBack} style={{ alignSelf: 'flex-start', marginBottom: 15 }} />
+      <BackButton accessibilityLabel="Back to recipes" onPress={goBack} style={{ marginBottom: 15 }} />
       <View style={[styles.hero, { backgroundColor: colors.warm }]}>
         <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
         <View style={{ flex: 1, gap: 7 }}>

@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 11 },
   copy: { flex: 1, gap: 4 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  dismiss: { width: 36, height: 42, alignItems: 'center', justifyContent: 'center' },
+  dismiss: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

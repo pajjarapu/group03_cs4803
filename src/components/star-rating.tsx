@@ -38,8 +38,8 @@ export function StarRating({ value, onChange, size = 32 }: StarRatingProps) {
             key={star}
             accessibilityRole="button"
             accessibilityLabel={`${star} star${star > 1 ? 's' : ''}`}
-            hitSlop={4}
-            onPress={() => onChange(star)}>
+            onPress={() => onChange(star)}
+            style={styles.star}>
             <AppText
               style={{
                 fontSize: size,
@@ -60,5 +60,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  star: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: -3,
   },
 });

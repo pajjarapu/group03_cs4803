@@ -12,6 +12,8 @@ type SegmentedControlProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   size?: 'md' | 'sm';
+  /** Read before each option by screen readers, e.g. "Eggs" → "Eggs: Low". */
+  accessibilityLabelPrefix?: string;
 };
 
 export function SegmentedControl<T extends string>({
@@ -19,9 +21,10 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   size = 'md',
+  accessibilityLabelPrefix,
 }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
-  const height = size === 'md' ? 38 : 28;
+  const height = size === 'md' ? 44 : 38;
 
   return (
     <View
@@ -34,6 +37,7 @@ export function SegmentedControl<T extends string>({
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            accessibilityLabel={accessibilityLabelPrefix ? `${accessibilityLabelPrefix}: ${option.label}` : undefined}
             onPress={() => onChange(option.value)}
             style={[
               styles.option,

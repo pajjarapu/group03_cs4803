@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="530 92 700 730" fill="none" stroke="#F6F7F4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+  <!-- steam -->
+  <path d="M836 293C836 252 868 240 884 220C910 188 902 117 838 117C788 117 768 162 781 191C795 221 846 215 848 185C849 172 842 165 833 160"/>
+  <!-- stove -->
+  <path d="M570 584H1106Q1123 584 1123 601V760Q1123 805 1078 805H598Q553 805 553 760V601Q553 584 570 584Z" fill="#1F6A4C"/>
+  <circle cx="839" cy="716" r="52" fill="#1F6A4C"/>
+  <path d="M839 678V706"/>
+  <!-- burner -->
+  <rect x="730" y="544" width="216" height="30" rx="15" fill="#FFFFFF"/>
+  <!-- pot -->
+  <path d="M690 330H978Q998 330 998 350V366L1162 324Q1210 316 1210 357Q1207 396 1170 399L1000 418V455C1000 515 968 545 918 545H752C702 545 670 515 670 455V350Q670 330 690 330Z" fill="#FFFFFF"/>
+</svg>

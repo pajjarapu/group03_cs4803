@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { OutlineButton, TextLink } from '@/components/button';
+import { BackButton, OutlineButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
@@ -36,7 +36,7 @@ export default function CookNowScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <TextLink label="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
+      <BackButton accessibilityLabel="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
       <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
       <RecipeSourceNotice />
       <View style={{ marginTop: 16 }}>

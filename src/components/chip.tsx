@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Fonts, Radius } from '@/theme/tokens';
@@ -19,6 +20,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
+      hitSlop={4}
       style={({ pressed }) => [
         styles.chip,
         {
@@ -27,9 +29,10 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
+      {selected && <Ionicons name="checkmark" size={15} color={colors.primary} />}
       <AppText
         style={{
-          fontFamily: Fonts.medium,
+          fontFamily: selected ? Fonts.semibold : Fonts.medium,
           fontSize: 13,
           color: selected ? colors.primary : colors.fg,
         }}>
@@ -45,10 +48,12 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 38,
+    minHeight: 40,
     borderRadius: Radius.pill,
     borderWidth: 1,
     paddingHorizontal: 14,
+    flexDirection: 'row',
+    gap: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

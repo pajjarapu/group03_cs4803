@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -79,6 +80,7 @@ export function PillButton({ label, onPress, style }: ButtonProps) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
+      hitSlop={4}
       style={({ pressed }) => [
         styles.pill,
         { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
@@ -108,7 +110,7 @@ export function TextLink({ label, onPress, color, muted, style }: TextLinkProps)
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }}
       style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }, style]}>
       <AppText
         variant="label"
@@ -122,7 +124,41 @@ export function TextLink({ label, onPress, color, muted, style }: TextLinkProps)
   );
 }
 
+type BackButtonProps = {
+  onPress: () => void;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** A 44px round back arrow. Use it in place of "Back to …" text links. */
+export function BackButton({ onPress, accessibilityLabel = 'Back', style }: BackButtonProps) {
+  const { colors } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.back,
+        { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.7 : 1 },
+        style,
+      ]}>
+      <Ionicons name="chevron-back" size={22} color={colors.fg} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   primary: {
     height: 52,
     borderRadius: Radius.lg,
@@ -140,9 +176,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   pill: {
-    height: 30,
+    minHeight: 40,
     borderRadius: Radius.pill,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },

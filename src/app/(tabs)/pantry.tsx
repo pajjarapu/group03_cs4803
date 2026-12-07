@@ -7,6 +7,7 @@ import { AppText } from '@/components/app-text';
 import { PillButton, PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
+import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { CATEGORY_ORDER } from '@/data/ingredients';
@@ -218,8 +219,8 @@ export default function PantryScreen() {
             onPress={addSelected}
             style={({ pressed }) => ({
               marginTop: 10,
-              height: 36,
-              borderRadius: Radius.sm,
+              height: 48,
+              borderRadius: Radius.md,
               backgroundColor: selected.length ? colors.primary : colors.placeholder,
               alignItems: 'center',
               justifyContent: 'center',
@@ -303,48 +304,37 @@ function PantryRow({
         {item.name}
       </AppText>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${item.name} — ${low ? 'running low' : 'have'}. Tap to change.`}
-        onPress={onToggle}
-        hitSlop={10}>
-        <View
-          style={{
-            height: 22,
-            borderRadius: Radius.pill,
-            borderWidth: 1,
-            borderColor: low ? colors.accent : colors.line,
-            paddingHorizontal: 10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <AppText
-            style={{
-              fontFamily: Fonts.semibold,
-              fontSize: 11,
-              color: low ? colors.accent : colors.fg,
-            }}>
-            {low ? 'Running low' : 'Have'}
-          </AppText>
-        </View>
-      </Pressable>
+      <View style={{ width: 132 }}>
+        <SegmentedControl
+          size="sm"
+          accessibilityLabelPrefix={item.name}
+          options={[
+            { label: 'Have', value: 'have' },
+            { label: 'Low', value: 'low' },
+          ]}
+          value={low ? 'low' : 'have'}
+          onChange={(next) => {
+            if (next !== item.status) onToggle();
+          }}
+        />
+      </View>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Remove ${item.name}`}
         onPress={onRemove}
-        hitSlop={10}>
+        style={({ pressed }) => [styles.remove, { opacity: pressed ? 0.6 : 1 }]}>
         <View
           style={{
-            width: 20,
-            height: 20,
-            borderRadius: 10,
+            width: 22,
+            height: 22,
+            borderRadius: 11,
             borderWidth: 1.5,
             borderColor: colors.sub,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <Ionicons name="remove" size={12} color={colors.sub} />
+          <Ionicons name="remove" size={13} color={colors.sub} />
         </View>
       </Pressable>
     </View>
@@ -365,7 +355,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   suggestion: {
-    height: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -377,10 +367,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   row: {
-    height: 48,
+    minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  remove: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -10,
   },
 });

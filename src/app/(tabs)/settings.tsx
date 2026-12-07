@@ -5,14 +5,16 @@ import { View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { OutlineButton, PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
+import { SegmentedControl } from '@/components/segmented-control';
 import { EQUIPMENT } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
+import { setAppearance, type Appearance } from '@/theme/appearance';
 import { Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, appearance } = useTheme();
   const { state, resetApp, startKitchen } = useApp();
   const [confirm, setConfirm] = useState<'clear' | 'reset-demo' | null>(null);
   const { prefs } = state;
@@ -24,6 +26,18 @@ export default function SettingsScreen() {
     <Page scroll topPadding={22}>
       <AppText accessibilityRole="header" variant="display">Kitchen settings</AppText>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 18, backgroundColor: colors.surface, borderColor: colors.line }}>
+        <AppText variant="heading">Appearance</AppText>
+        <SegmentedControl<Appearance>
+          options={[
+            { label: 'System', value: 'system' },
+            { label: 'Light', value: 'light' },
+            { label: 'Dark', value: 'dark' },
+          ]}
+          value={appearance}
+          onChange={setAppearance}
+        />
+      </View>
+      <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Cooking preferences</AppText>
         <AppText color={colors.sub}>Time per meal · {prefs.time}</AppText>
         <AppText color={colors.sub}>Equipment · {equipment}</AppText>
