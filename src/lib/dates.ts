@@ -1,3 +1,5 @@
+import { cookingDayDistance, shiftCookingDay } from '@/lib/cooking-days';
+
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export function dayKey(date: Date): string {
@@ -25,11 +27,14 @@ export function daysAgo(from: Date, to: Date): number {
   return Math.round(ms / (24 * 60 * 60 * 1000));
 }
 
-export function relativeDay(cookedAt: string, now = new Date()): string {
-  const difference = daysAgo(now, new Date(cookedAt));
+export function relativeDay(cookedAt: string, now = new Date(), calendar?: { cookedOn: string; today: string }): string {
+  const difference = calendar ? cookingDayDistance(calendar.cookedOn, calendar.today) : daysAgo(now, new Date(cookedAt));
   if (difference <= 0) return 'Today';
   if (difference === 1) return 'Yesterday';
   if (difference < 7) return `${difference} days ago`;
+  if (calendar) {
+    return new Date(calendar.cookedOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
   return new Date(cookedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
@@ -41,26 +46,28 @@ export type WeekDay = {
 };
 
 /** The last seven days, ending today. */
-export function lastSevenDays(cookedDays: string[], now = new Date()): WeekDay[] {
+export function lastSevenDays(cookedDays: string[], now: Date | string = new Date()): WeekDay[] {
   const cooked = new Set(cookedDays);
+  const today = typeof now === 'string' ? now : dayKey(now);
   return Array.from({ length: 7 }, (_, index) => {
-    const date = addDays(now, index - 6);
+    const date = shiftCookingDay(today, index - 6);
     return {
-      key: dayKey(date),
-      initial: WEEKDAY_INITIALS[date.getDay()],
+      key: date,
+      initial: WEEKDAY_INITIALS[new Date(date).getUTCDay()],
       isToday: index === 6,
-      cooked: cooked.has(dayKey(date)),
+      cooked: cooked.has(date),
     };
   });
 }
 
-export function currentStreak(cookedDays: string[], now = new Date()): number {
+export function currentStreak(cookedDays: string[], now: Date | string = new Date()): number {
   const cooked = new Set(cookedDays);
-  let date = cooked.has(dayKey(now)) ? now : addDays(now, -1);
+  const today = typeof now === 'string' ? now : dayKey(now);
+  let date = cooked.has(today) ? today : shiftCookingDay(today, -1);
   let length = 0;
-  while (cooked.has(dayKey(date))) {
+  while (cooked.has(date)) {
     length += 1;
-    date = addDays(date, -1);
+    date = shiftCookingDay(date, -1);
   }
   return length;
 }

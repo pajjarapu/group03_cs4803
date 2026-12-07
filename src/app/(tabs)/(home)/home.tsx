@@ -30,15 +30,15 @@ type Filter = (typeof filters)[number]['id'];
 export default function HomeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, ready: kitchenReady, hideRecipe, showRecipe } = useApp();
+  const { state, today, ready: kitchenReady, hideRecipe, showRecipe } = useApp();
   const { recipes } = useRecipeCatalog();
   const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const wide = kitchenReady && width >= 900;
   const [selected, setSelected] = useState<Filter[]>([]);
-  const week = lastSevenDays(state.cookedDays);
+  const week = lastSevenDays(state.cookedDays, today);
   const weekCount = week.filter((day) => day.cooked).length;
-  const streak = currentStreak(state.cookedDays);
+  const streak = currentStreak(state.cookedDays, today);
   const lastCook = state.history[0];
   const matches = kitchenMatches(state, recipes).filter(({ recipe }) =>
     recipe.minutes <= timeLimit(state.prefs.time) && !isRecipeHidden(state, recipe.id),
@@ -117,8 +117,8 @@ export default function HomeScreen() {
           ) : shortlist.length > 0 ? (
             shortlist.map(({ recipe, match }) => (
               <RecipeCard key={recipe.id} recipe={recipe} match={match} onPress={() => openRecipe(recipe.id)}
-                onDismiss={() => {
-                  hideRecipe(recipe);
+                onDismiss={async () => {
+                  if (!(await hideRecipe(recipe))) return;
                   showToast(`Hid ${recipe.name} from Home for 30 days`, { actionLabel: 'Undo', onAction: () => showRecipe(recipe.id) });
                 }}
               />
@@ -151,7 +151,8 @@ export default function HomeScreen() {
             </View>
             {lastCook && (
               <AppText variant="meta" color={colors.sub}>
-                Last cooked: {lastCook.name} · {relativeDay(lastCook.cookedAt)}
+                Last cooked: {lastCook.name} · {relativeDay(lastCook.cookedAt, undefined,
+                  today && lastCook.cookedOn ? { today, cookedOn: lastCook.cookedOn } : undefined)}
               </AppText>
             )}
             <TextLink label="View progress" onPress={() => router.navigate('/progress')} />

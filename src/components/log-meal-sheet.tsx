@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { newMealSubmissionId } from '@/lib/kitchen-api';
 import { isOnePan } from '@/lib/kitchen';
 import { ingredientName } from '@/lib/pantry';
 import { useApp } from '@/store/app-store';
@@ -37,37 +38,32 @@ const DEDUCTION_OPTIONS: { label: string; value: PantryUpdate }[] = [
 ];
 
 export function LogMealSheet() {
-  const { state, closeLogMeal } = useApp();
+  const { state, account, closeLogMeal } = useApp();
   const { recipesById } = useRecipeCatalog();
   const recipeId = state.logSheetRecipeId;
   const recipe = recipeId ? recipesById[recipeId] : undefined;
 
   if (!recipe) return null;
 
-  return <LogMealContent key={recipe.id} recipe={recipe} onClosed={closeLogMeal} />;
+  return <LogMealContent key={`${account?.id ?? 'local'}:${recipe.id}`} recipe={recipe} onClosed={closeLogMeal} />;
 }
 
 function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => void }) {
-  const { state, logMeal } = useApp();
+  const { state, account, logMeal } = useApp();
   const { showToast } = useToast();
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const recipeId = recipe.id;
 
   const [photoUri, setPhotoUri] = useState<string | undefined>();
+  const [photoBase64, setPhotoBase64] = useState<string | undefined>();
   const [rating, setRating] = useState(0);
-
-  const [updates, setUpdates] = useState<Record<string, PantryUpdate>>(() => {
-    const initial: Record<string, PantryUpdate> = {};
-    recipe.ingredients.forEach((ingredient) => {
-      const pantryItem = state.pantry.find((item) => item.id === ingredient.id);
-      if (!pantryItem) return;
-      initial[ingredient.id] = pantryItem.status;
-    });
-    return initial;
-  });
+  const [updates, setUpdates] = useState<Record<string, PantryUpdate>>({});
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const submitting = useRef(false);
+  const pending = useRef<Parameters<typeof logMeal>[0] | null>(null);
 
   const translateY = useAnimatedValue(height);
   const scrimOpacity = useAnimatedValue(0);
@@ -92,7 +88,7 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
 
   const dismiss = useCallback(
     (after?: () => void) => {
-      if (closing.current) return;
+      if (closing.current || submitting.current) return;
       closing.current = true;
       Animated.parallel([
         Animated.timing(scrimOpacity, {
@@ -119,6 +115,7 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
   const pickPhoto = async () => {
     if (photoUri) {
       setPhotoUri(undefined);
+      setPhotoBase64(undefined);
       return;
     }
     try {
@@ -126,31 +123,42 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
         mediaTypes: ['images'],
         quality: 0.7,
         selectionLimit: 1,
+        base64: Boolean(account),
       });
-      if (!result.canceled && result.assets[0]) {
-        setPhotoUri(result.assets[0].uri);
+      const asset = result.assets?.[0];
+      if (asset) {
+        if (account && (!asset.base64 || asset.base64.length > 2_796_204)) {
+          showToast('Choose a meal photo under 2 MiB');
+          return;
+        }
+        setPhotoUri(asset.uri);
+        setPhotoBase64(asset.base64 ?? undefined);
       }
     } catch {
       showToast('Photo library is not available on this device');
     }
   };
 
-  const submit = (skipFeedback = false) => {
-    dismiss(() => {
-      logMeal({
-        recipeId,
-        recipeName: recipe.name,
-        recipeImageUrl: recipe.imageUrl,
-        onePan: isOnePan(recipe),
-        updates: Object.entries(updates).map(([ingredientId, status]) => ({
-          ingredientId,
-          status,
-        })),
-        rating: skipFeedback ? 0 : rating,
-        photoUri: skipFeedback ? undefined : photoUri,
-      });
-      router.navigate('/progress');
-    });
+  const submit = async (skipFeedback = false) => {
+    if (submitting.current || closing.current) return;
+    submitting.current = true;
+    setSaving(true);
+    pending.current ??= {
+      clientLogId: newMealSubmissionId(),
+      recipeId: recipe.id,
+      recipeName: recipe.name,
+      recipeImageUrl: recipe.imageUrl,
+      onePan: isOnePan(recipe),
+      updates: Object.entries(updates).map(([ingredientId, status]) => ({ ingredientId, status })),
+      rating: skipFeedback ? 0 : rating,
+      photoUri: skipFeedback ? undefined : photoUri,
+      photoBase64: skipFeedback ? undefined : photoBase64,
+    };
+    const saved = await logMeal(pending.current);
+    submitting.current = false;
+    setSaving(false);
+    setSaveFailed(!saved);
+    if (saved) dismiss(() => router.navigate('/progress'));
   };
 
   const deductionRows = recipe.ingredients
@@ -197,11 +205,15 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
 
           <ScrollView
             bounces={false}
+            pointerEvents={saving || saveFailed ? 'none' : 'auto'}
             showsVerticalScrollIndicator={false}
             style={{ flexShrink: 1 }}
             contentContainerStyle={{ paddingBottom: 8 }}
             keyboardShouldPersistTaps="handled">
             <AppText variant="subheading">Nice work, chef!</AppText>
+            <AppText variant="sub" color={colors.sub} style={{ marginTop: 4 }}>
+              Mark anything you used up or are running low on.
+            </AppText>
 
             <AppText variant="item" weight="semibold" style={styles.sectionTitle}>
               Pantry update
@@ -224,7 +236,7 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
                       <SegmentedControl
                         size="sm"
                         options={DEDUCTION_OPTIONS}
-                        value={updates[ingredient.id] ?? 'have'}
+                        value={updates[ingredient.id] ?? pantryItem?.status ?? 'have'}
                         onChange={(value) =>
                           setUpdates((prev) => ({ ...prev, [ingredient.id]: value }))
                         }
@@ -312,8 +324,9 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
           </ScrollView>
 
           <View style={{ paddingTop: 16, gap: 12 }}>
-            <PrimaryButton label="Log Meal" onPress={() => submit()} />
-            <TextLink label="Skip feedback & log" onPress={() => submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
+            {saveFailed && <AppText accessibilityRole="alert" color={colors.accent}>Could not confirm your meal was saved. Try again.</AppText>}
+            <PrimaryButton label={saving ? 'Saving…' : saveFailed ? 'Retry saving' : 'Log Meal'} disabled={saving} onPress={() => void submit()} />
+            {!saveFailed && <TextLink label="Skip feedback & log" disabled={saving} onPress={() => void submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />}
           </View>
         </Animated.View>
       </View>

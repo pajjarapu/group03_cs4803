@@ -2,20 +2,8 @@ import { INGREDIENTS_BY_ID } from '@/data/ingredients';
 import { matchRecipe } from '@/lib/pantry';
 import type { AppState, PantryCategory, Recipe } from '@/types';
 
-export const EQUIPMENT = [
-  { id: 'skillet', label: 'Skillet', tools: ['Large skillet', 'Frying pan'] },
-  { id: 'pot', label: 'Pot', tools: ['Large pot'] },
-  { id: 'second-pot', label: 'Second pot', tools: ['Small pot'] },
-  { id: 'oven', label: 'Oven', tools: ['Oven', 'Baking tray'] },
-  { id: 'microwave', label: 'Microwave', tools: ['Microwave'] },
-  { id: 'blender', label: 'Blender', tools: ['Blender'] },
-  { id: 'wok', label: 'Wok', tools: ['Wok'] },
-  { id: 'grill', label: 'Grill', tools: ['Grill'] },
-  { id: 'air-fryer', label: 'Air fryer', tools: ['Air fryer'] },
-  { id: 'slow-cooker', label: 'Slow cooker', tools: ['Slow cooker'] },
-];
-
-export const DIETARY = ['None', 'Vegetarian', 'Vegan', 'Pescatarian', 'Gluten-free', 'Dairy-free', 'Nut-free', 'Halal', 'Kosher'];
+import { EQUIPMENT } from '@/lib/cooking-preferences';
+export { EQUIPMENT } from '@/lib/cooking-preferences';
 export const RECIPE_SORTS = ['Best match', 'Fastest', 'Fewest tools', 'Fewest ingredients'] as const;
 export type RecipeSort = (typeof RECIPE_SORTS)[number];
 

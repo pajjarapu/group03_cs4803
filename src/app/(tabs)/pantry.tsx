@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -11,7 +11,6 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
 import { CATEGORY_ORDER } from '@/data/ingredients';
-import { ingredientsFromRecipes } from '@/lib/meal-db';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Fonts, Radius } from '@/theme/tokens';
@@ -33,15 +32,15 @@ export default function PantryScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { state, addPantryItems, removePantryItem, restorePantryItem, togglePantryStatus } = useApp();
-  const { recipes } = useRecipeCatalog();
+  const { ingredients: ingredientCatalog } = useRecipeCatalog();
   const { showToast } = useToast();
-  const ingredientCatalog = useMemo(() => ingredientsFromRecipes(recipes), [recipes]);
 
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(state.pantry.length === 0);
   const [bulkMode, setBulkMode] = useState(state.pantry.length === 0);
   const [selected, setSelected] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
+  const [adding, setAdding] = useState(false);
 
   const pantryIds = new Set(state.pantry.map((item) => item.id));
   const lowCount = state.pantry.filter((item) => item.status === 'low').length;
@@ -62,7 +61,8 @@ export default function PantryScreen() {
     setOpen(true);
   };
 
-  const addSelected = () => {
+  const addSelected = async () => {
+    if (adding) return;
     if (!selected.length) {
       showToast('Tick at least one ingredient first');
       return;
@@ -74,7 +74,10 @@ export default function PantryScreen() {
       showToast('Those ingredients are no longer available');
       return;
     }
-    addPantryItems(selectedIngredients);
+    setAdding(true);
+    const added = await addPantryItems(selectedIngredients);
+    setAdding(false);
+    if (!added) return;
     showToast(`Added ${selectedIngredients.map(({ name }) => name).join(' and ')} to your pantry`);
     setSelected([]);
     setQuery('');
@@ -98,8 +101,8 @@ export default function PantryScreen() {
     items: filteredPantry.filter((item) => item.category === category),
   })).filter((group) => group.items.length > 0);
 
-  const removeItem = (item: PantryItem) => {
-    removePantryItem(item);
+  const removeItem = async (item: PantryItem) => {
+    if (!await removePantryItem(item)) return;
     showToast(`Removed ${item.name}`, {
       actionLabel: 'Undo',
       onAction: () => restorePantryItem(item),

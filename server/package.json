@@ -1,0 +1,16 @@
+{
+  "name": "stoveside-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.mjs",
+    "db:setup": "node --env-file-if-exists=.env src/setup.mjs",
+    "db:sync-recipes": "node --env-file-if-exists=.env src/sync-recipes.mjs",
+    "test": "node --env-file-if-exists=.env --test test/api.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "pg": "^8.16.3"
+  }
+}

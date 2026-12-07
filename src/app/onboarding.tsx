@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -8,15 +8,12 @@ import { BackButton, PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
-import { DIETARY, EQUIPMENT } from '@/lib/kitchen';
+import { DIETARY, EQUIPMENT, GOALS, SKILLS, TIMES } from '@/lib/cooking-preferences';
+import { apiEnabled } from '@/lib/kitchen-api';
 import { useApp } from '@/store/app-store';
 import { Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 import type { Preferences } from '@/types';
-
-const TIMES = ['15 min', '30 min', '45 min', '60+'];
-const SKILLS = ['Beginner', 'Comfortable', 'Confident'];
-const GOALS = ['Cook more often', 'Save money', 'Use up food', 'Learn new dishes'];
 
 function toggleChoice(values: string[], label: string) {
   return values.includes(label) ? values.filter((item) => item !== label) : [...values, label];
@@ -25,9 +22,10 @@ function toggleChoice(values: string[], label: string) {
 export default function OnboardingScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, ready, startKitchen, setPreferences } = useApp();
+  const { state, ready, account, setPreferences } = useApp();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const [draft, setDraft] = useState<Partial<Preferences>>({});
+  const [saving, setSaving] = useState(false);
   const prefs = { ...state.prefs, ...draft };
 
   const goBack = () => {
@@ -35,25 +33,26 @@ export default function OnboardingScreen() {
     else router.replace(edit ? '/home' : '/');
   };
 
-  const goToPantry = () => {
-    startKitchen(false);
-    router.replace('/pantry');
+  const finish = async (skip = false) => {
+    if (saving) return;
+    setSaving(true);
+    const saved = await setPreferences(skip ? {} : draft, !edit);
+    setSaving(false);
+    if (!saved) return;
+    if (edit) goBack();
+    else router.replace('/pantry');
   };
 
-  const finish = () => {
-    setPreferences(draft);
-    if (edit) goBack();
-    else goToPantry();
-  };
+  if (apiEnabled && ready && !account && !state.started) return <Redirect href="/" />;
 
   return (
-    <Page scroll topPadding={26} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
+    <Page scroll topPadding={26} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready || saving} onPress={() => void finish()} />}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 25 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton onPress={goBack} />
           <Wordmark />
         </View>
-        {!edit && ready && <TextLink label="Skip" onPress={goToPantry} />}
+        {!edit && ready && <TextLink label="Skip" disabled={saving} onPress={() => void finish(true)} />}
       </View>
       <AppText accessibilityRole="header" variant="display">{edit ? 'Cooking preferences' : 'Set up your kitchen'}</AppText>
       <View style={{ gap: 22, marginTop: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>

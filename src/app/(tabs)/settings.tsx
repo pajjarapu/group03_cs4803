@@ -15,8 +15,9 @@ import { useTheme } from '@/theme/use-theme';
 export default function SettingsScreen() {
   const router = useRouter();
   const { colors, appearance } = useTheme();
-  const { state, resetApp, startKitchen } = useApp();
+  const { state, account, resetApp, signOut, startKitchen } = useApp();
   const [confirm, setConfirm] = useState<'clear' | 'reset-demo' | null>(null);
+  const [saving, setSaving] = useState(false);
   const { prefs } = state;
   const equipment = prefs.equipment === undefined
     ? 'Any equipment'
@@ -52,6 +53,7 @@ export default function SettingsScreen() {
       </View>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">{state.demo ? 'Demo kitchen' : 'Your kitchen data'}</AppText>
+        {account && <AppText color={colors.sub}>{account.email}</AppText>}
         {confirm ? (
           <>
             <AppText color={colors.accent}>
@@ -59,13 +61,15 @@ export default function SettingsScreen() {
                 ? 'This replaces your current demo pantry, preferences, and meal history with sample data.'
                 : 'This clears the current pantry, preferences, and meal history.'}
             </AppText>
-            <PrimaryButton label={confirm === 'reset-demo' ? 'Reset demo data' : 'Clear kitchen'} onPress={() => {
+            <PrimaryButton label={confirm === 'reset-demo' ? 'Reset demo data' : 'Clear kitchen'} disabled={saving} onPress={async () => {
               if (confirm === 'reset-demo') {
                 startKitchen(true);
                 setConfirm(null);
               } else {
-                resetApp();
-                router.replace('/');
+                setSaving(true);
+                const reset = await resetApp();
+                setSaving(false);
+                if (reset) router.replace(account ? '/onboarding' : '/');
               }
             }} />
             <TextLink label="Cancel" onPress={() => setConfirm(null)} />
@@ -77,7 +81,15 @@ export default function SettingsScreen() {
           </>
         )}
       </View>
-      <TextLink label="Back to sign-up" onPress={() => router.replace('/')} style={{ alignSelf: 'center', marginTop: 20 }} />
+      <TextLink label={account ? 'Sign out' : 'Back to sign-up'} disabled={saving} onPress={async () => {
+        if (account) {
+          setSaving(true);
+          const signedOut = await signOut();
+          setSaving(false);
+          if (!signedOut) return;
+        }
+        router.replace('/');
+      }} style={{ alignSelf: 'center', marginTop: 20 }} />
     </Page>
   );
 }

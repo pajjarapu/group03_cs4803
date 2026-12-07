@@ -32,6 +32,7 @@ export default function RecipeScreen() {
         failed={failed}
         status={catalogStatus}
         error={catalogError}
+        legacyId={id}
         onRetry={retry}
       />
     );
@@ -40,6 +41,11 @@ export default function RecipeScreen() {
   const match = matchRecipe(recipe, state.pantry);
   const ingredients = showAllIngredients ? recipe.ingredients : recipe.ingredients.slice(0, 5);
   const panel = { backgroundColor: colors.surface, borderColor: colors.line };
+  const facts = [
+    recipe.servings ? `Serves ${recipe.servings}` : null,
+    recipe.calories ? `${recipe.calories} kcal` : null,
+    recipe.protein ? `${recipe.protein}g protein` : null,
+  ].filter(Boolean).join(' · ');
 
   return (
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
@@ -64,8 +70,12 @@ export default function RecipeScreen() {
             {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
           </View>
           <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
+          {facts ? <AppText variant="meta" color={colors.sub}>{facts}</AppText> : null}
         </View>
       </View>
+      {recipe.description ? (
+        <AppText color={colors.sub} numberOfLines={3} style={{ marginTop: 12 }}>{recipe.description}</AppText>
+      ) : null}
 
       <View style={{ marginTop: 16, gap: 7 }}>
         <AppText variant="eyebrow" color={colors.primary}>Equipment required</AppText>
@@ -101,7 +111,7 @@ export default function RecipeScreen() {
         {ingredients.map((ingredient) => {
           const item = state.pantry.find((entry) => entry.id === ingredient.id);
           const assumed = isAssumedStaple(ingredient.id);
-          const stocked = assumed || item?.status === 'have';
+          const stocked = assumed || ingredient.optional || item?.status === 'have';
           return (
             <View key={ingredient.id} style={[styles.ingredient, { borderTopColor: colors.line }]}>
               <Ionicons name={stocked ? 'checkmark-circle' : 'alert-circle-outline'}

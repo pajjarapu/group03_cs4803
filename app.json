@@ -38,7 +38,8 @@
         {
           "photosPermission": "Allow $(PRODUCT_NAME) to attach a photo of the meal you cooked."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -15,8 +15,8 @@ const screens = [
   ['/pantry', [/Your pantry/, /Eggs/]],
   ['/home', [/cooking tonight/, /Add ingredients/]],
   ['/cook-now', [/Find a recipe/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
-  ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
-  ['/cook/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
+  ['/recipe/tomato-egg-skillet', [/Tomato Egg Skillet/], { id: 'tomato-egg-skillet' }],
+  ['/cook/tomato-egg-skillet', [/Tomato Egg Skillet/], { id: 'tomato-egg-skillet' }],
   ['/progress', [/Your cooking wins/, /Achievements/, /10 Recipes/]],
   ['/settings', [/Kitchen settings/, /Reset kitchen/]],
 ];

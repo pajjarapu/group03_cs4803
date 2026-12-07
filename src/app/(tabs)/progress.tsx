@@ -18,10 +18,10 @@ import { useTheme } from '@/theme/use-theme';
 export default function ProgressScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state } = useApp();
+  const { state, account, today, photoHeaders } = useApp();
   const [showHistory, setShowHistory] = useState(false);
 
-  const week = lastSevenDays(state.cookedDays);
+  const week = lastSevenDays(state.cookedDays, today);
   const achievements = getAchievements(state);
   const achievementRows = Array.from({ length: Math.ceil(achievements.length / 3) }, (_, index) =>
     achievements.slice(index * 3, index * 3 + 3));
@@ -42,7 +42,7 @@ export default function ProgressScreen() {
                 lineHeight: 54,
                 color: Brand.ink,
               }}>
-              {currentStreak(state.cookedDays)}
+              {currentStreak(state.cookedDays, today)}
             </AppText>
             <AppText variant="sub" color={Brand.ink}>
               day cooking streak
@@ -135,7 +135,8 @@ export default function ProgressScreen() {
             style={({ pressed }) => [styles.historyRow, { opacity: pressed ? 0.7 : 1 }]}>
             {entry.photoUri ? (
               <Image
-                source={{ uri: entry.photoUri }}
+                source={{ uri: entry.photoUri, headers: photoHeaders }}
+                cachePolicy={account ? 'none' : undefined}
                 style={{ width: 44, height: 44, borderRadius: 8 }}
                 contentFit="cover"
               />
@@ -145,7 +146,8 @@ export default function ProgressScreen() {
             <View style={{ flex: 1 }}>
               <AppText variant="cardTitle">{entry.name}</AppText>
               <AppText variant="small" color={colors.sub}>
-                {relativeDay(entry.cookedAt)}{entry.rating > 0 ? ` · ${starString(entry.rating)}` : ""}
+                {relativeDay(entry.cookedAt, undefined, today && entry.cookedOn
+                  ? { today, cookedOn: entry.cookedOn } : undefined)}{entry.rating > 0 ? ` · ${starString(entry.rating)}` : ""}
               </AppText>
             </View>
           </Pressable>

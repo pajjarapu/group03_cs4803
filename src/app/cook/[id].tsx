@@ -34,6 +34,7 @@ export default function CookScreen() {
         failed={failed}
         status={catalogStatus}
         error={catalogError}
+        legacyId={id}
         onRetry={retry}
       />
     );

@@ -65,9 +65,9 @@ export default function CookNowScreen() {
             <View style={{ backgroundColor: colors.surface, borderRadius: Radius.lg, padding: 16, gap: 10 }}>
               <AppText color={colors.sub}>
                 {status === 'loading'
-                  ? 'Loading recipes from TheMealDB…'
+                  ? 'Checking for more recipes…'
                   : status === 'error'
-                    ? 'Recipes are unavailable until TheMealDB can be reached.'
+                    ? 'Showing the available catalog. Try another filter or retry the catalog.'
                     : matches.length
                       ? 'No full matches yet. See what each recipe needs below.'
                       : 'No recipes fit these filters. Try any time or update your cooking preferences.'}

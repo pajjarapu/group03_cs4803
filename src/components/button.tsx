@@ -98,12 +98,13 @@ export function PillButton({ label, onPress, style }: ButtonProps) {
 type TextLinkProps = {
   label: string;
   onPress?: () => void;
+  disabled?: boolean;
   color?: string;
   muted?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function TextLink({ label, onPress, color, muted, style }: TextLinkProps) {
+export function TextLink({ label, onPress, disabled, color, muted, style }: TextLinkProps) {
   const { colors } = useTheme();
 
   return (
@@ -111,7 +112,9 @@ export function TextLink({ label, onPress, color, muted, style }: TextLinkProps)
       accessibilityRole="button"
       onPress={onPress}
       hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }}
-      style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }, style]}>
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      style={({ pressed }) => [{ opacity: disabled ? 0.4 : pressed ? 0.6 : 1 }, style]}>
       <AppText
         variant="label"
         style={{

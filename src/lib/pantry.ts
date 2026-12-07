@@ -22,7 +22,7 @@ export function matchRecipe(recipe: Recipe, pantry: PantryItem[]): RecipeMatch {
   const byId = new Map(pantry.map((item) => [item.id, item]));
   const missing: string[] = [];
   const low: string[] = [];
-  const tracked = recipe.ingredients.filter((ingredient) => !isAssumedStaple(ingredient.id));
+  const tracked = recipe.ingredients.filter((ingredient) => !ingredient.optional && !isAssumedStaple(ingredient.id));
   let haveCount = 0;
 
   for (const ingredient of tracked) {

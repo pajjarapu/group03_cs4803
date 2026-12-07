@@ -7,7 +7,7 @@ import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { AppText } from './app-text';
 import { TextLink } from './button';
 
-/** A small status strip shown while recipes load from TheMealDB or when the API is unreachable. */
+/** A small status strip shown while recipes load from the Recipe API or when it is unreachable. */
 export function RecipeSourceNotice() {
   const { colors } = useTheme();
   const { status, error, refresh } = useRecipeCatalog();
@@ -25,8 +25,8 @@ export function RecipeSourceNotice() {
       }}>
       <AppText variant="small" color={colors.sub}>
         {status === 'loading'
-          ? 'Loading recipes from TheMealDB…'
-          : `Recipes could not be loaded from TheMealDB. ${error ?? ''}`.trim()}
+          ? 'Checking for more recipes…'
+          : `Showing the available catalog. ${error ?? ''}`.trim()}
       </AppText>
       {status === 'error' && <TextLink label="Try again" onPress={refresh} />}
     </View>

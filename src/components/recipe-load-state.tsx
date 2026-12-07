@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
@@ -12,27 +13,30 @@ type RecipeLoadStateProps = {
   failed: boolean;
   status: CatalogStatus;
   error: string | null;
+  legacyId?: string;
   onRetry: () => void;
 };
 
-export function RecipeLoadState({ failed, status, error, onRetry }: RecipeLoadStateProps) {
+export function RecipeLoadState({ failed, status, error, legacyId, onRetry }: RecipeLoadStateProps) {
   const { colors } = useTheme();
   const router = useRouter();
+  const legacyUrl = legacyId && /^\d{1,10}$/.test(legacyId) ? `https://www.themealdb.com/meal/${legacyId}` : null;
 
   return (
     <Page topPadding={25}>
       <View style={{ gap: 8 }}>
-        <AppText variant="heading">{failed ? 'Recipe not found' : 'Loading recipe…'}</AppText>
+        <AppText variant="heading">{legacyUrl ? 'Original recipe' : failed ? 'Recipe not found' : 'Loading recipe…'}</AppText>
         <AppText color={colors.sub}>
-          {failed
+          {legacyUrl ? 'This saved recipe is available from TheMealDB.' : failed
             ? status === 'error'
-              ? `TheMealDB could not be reached. ${error ?? ''}`.trim()
-              : 'This recipe is no longer available from TheMealDB.'
-            : 'Fetching the ingredients and method from TheMealDB.'}
+              ? error ?? 'Could not load the recipe catalog.'
+              : 'This recipe is unavailable in the current catalog.'
+            : 'Fetching the ingredients and method.'}
         </AppText>
         {failed ? (
           <>
-            <TextLink label="Try again" onPress={onRetry} />
+            {legacyUrl ? <TextLink label="Open original recipe" onPress={() => void Linking.openURL(legacyUrl).catch(() => undefined)} />
+              : status === 'error' && <TextLink label="Try again" onPress={onRetry} />}
             <TextLink label="Find a recipe" onPress={() => router.replace('/cook-now')} />
           </>
         ) : null}

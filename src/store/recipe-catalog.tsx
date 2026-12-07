@@ -1,113 +1,62 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { fetchMealCatalog, getCachedRecipe, lookupMeal } from '@/lib/meal-db';
+import { INGREDIENTS } from '@/data/ingredients';
+import { RECIPES } from '@/data/recipes';
+import { apiEnabled, kitchenRequest, type Catalog } from '@/lib/kitchen-api';
 import type { Recipe } from '@/types';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
-
-type RecipeCatalogValue = {
-  recipes: Recipe[];
+type CatalogContextValue = Catalog & {
   recipesById: Record<string, Recipe>;
   status: CatalogStatus;
   error: string | null;
   refresh: () => void;
-  lookupRecipe: (id: string) => Promise<Recipe | null>;
 };
 
-const RecipeCatalogContext = createContext<RecipeCatalogValue | null>(null);
+const bundled = { ingredients: INGREDIENTS, recipes: RECIPES };
+const RecipeCatalogContext = createContext<CatalogContextValue | null>(null);
 
 export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [extras, setExtras] = useState<Record<string, Recipe>>({});
-  const [status, setStatus] = useState<CatalogStatus>('loading');
+  const [catalog, setCatalog] = useState<Catalog>(bundled);
+  const [status, setStatus] = useState<CatalogStatus>(apiEnabled ? 'loading' : 'ready');
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const registerRecipe = useCallback((recipe: Recipe) => {
-    setExtras((previous) => previous[recipe.id] ? previous : { ...previous, [recipe.id]: recipe });
-  }, []);
-
-  const load = useCallback(() => {
+  useEffect(() => {
+    if (!apiEnabled) return;
     let active = true;
-
-    fetchMealCatalog()
-      .then((loaded) => {
-        if (!active) return;
-        setRecipes(loaded);
-        setStatus('ready');
-      })
-      .catch((reason: unknown) => {
-        if (!active) return;
-        setError(
-          reason instanceof Error && reason.message
-            ? reason.message
-            : 'Could not reach TheMealDB.',
-        );
-        setStatus('error');
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => load(), [load]);
+    kitchenRequest<Catalog>('/catalog').then((loaded) => {
+      if (!active) return;
+      setCatalog(loaded);
+      setStatus('ready');
+    }).catch((reason: unknown) => {
+      if (!active) return;
+      setError(reason instanceof Error ? reason.message : 'Could not load the recipe catalog.');
+      setStatus('error');
+    });
+    return () => { active = false; };
+  }, [attempt]);
 
   const refresh = useCallback(() => {
+    if (!apiEnabled) return;
     setStatus('loading');
     setError(null);
-    load();
-  }, [load]);
+    setAttempt((value) => value + 1);
+  }, []);
 
-  const recipesById = useMemo(() => {
-    const byId: Record<string, Recipe> = {};
-    for (const recipe of recipes) byId[recipe.id] = recipe;
-    for (const [id, recipe] of Object.entries(extras)) {
-      if (!byId[id]) byId[id] = recipe;
-    }
-    return byId;
-  }, [recipes, extras]);
-
-  const lookupRecipe = useCallback(async (id: string) => {
-    const cached = getCachedRecipe(id);
-    if (cached) {
-      registerRecipe(cached);
-      return cached;
-    }
-
-    const recipe = await lookupMeal(id);
-    if (recipe) registerRecipe(recipe);
-    return recipe;
-  }, [registerRecipe]);
-
-  const value = useMemo<RecipeCatalogValue>(
-    () => ({
-      recipes,
-      recipesById,
-      status,
-      error,
-      refresh,
-      lookupRecipe,
-    }),
-    [recipes, recipesById, status, error, refresh, lookupRecipe],
-  );
+  const recipesById = useMemo(() => Object.fromEntries(
+    catalog.recipes.map((recipe) => [recipe.id, recipe]),
+  ), [catalog]);
 
   return (
-    <RecipeCatalogContext.Provider value={value}>{children}</RecipeCatalogContext.Provider>
+    <RecipeCatalogContext.Provider value={{ ...catalog, recipesById, status, error, refresh }}>
+      {children}
+    </RecipeCatalogContext.Provider>
   );
 }
 
-export function useRecipeCatalog(): RecipeCatalogValue {
-  const context = useContext(RecipeCatalogContext);
-  if (!context) {
-    throw new Error('useRecipeCatalog must be used inside a RecipeCatalogProvider');
-  }
-  return context;
+export function useRecipeCatalog() {
+  const value = useContext(RecipeCatalogContext);
+  if (!value) throw new Error('useRecipeCatalog must be used inside a RecipeCatalogProvider');
+  return value;
 }
