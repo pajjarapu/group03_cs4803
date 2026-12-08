@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Fonts, Radius } from '@/theme/tokens';
+import { Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { AppText } from './app-text';
@@ -22,7 +22,15 @@ export function Badge({ label, variant = 'soft' }: { label: string; variant?: Ba
 
   return (
     <View style={[styles.badge, style]}>
-      <AppText numberOfLines={1} style={{ fontFamily: Fonts.semibold, fontSize: 11, color: textColor }}>
+      <AppText
+        variant="badge"
+        numberOfLines={1}
+        style={{
+          color: textColor,
+          textAlign: 'center',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
+        }}>
         {label}
       </AppText>
     </View>
