@@ -5,7 +5,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Badge } from '@/components/badge';
-import { PrimaryButton, TextLink } from '@/components/button';
+import { BackButton, PrimaryButton, TextLink } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeLoadState } from '@/components/recipe-load-state';
@@ -50,7 +50,7 @@ export default function RecipeScreen() {
           onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
       }>
-      <TextLink label="Back to recipes" onPress={goBack} style={{ alignSelf: 'flex-start', marginBottom: 15 }} />
+      <BackButton accessibilityLabel="Back to recipes" onPress={goBack} style={{ marginBottom: 15 }} />
       <View style={[styles.hero, { backgroundColor: colors.warm }]}>
         <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
         <View style={{ flex: 1, gap: 7 }}>

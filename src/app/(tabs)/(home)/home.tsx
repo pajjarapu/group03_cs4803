@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Wordmark } from '@/components/brand';
-import { OutlineButton, PrimaryButton, TextLink } from '@/components/button';
+import { OutlineButton, PrimaryButton } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
@@ -80,7 +80,15 @@ export default function HomeScreen() {
           </View>
         </View>
         {pick && (
-          <View style={[styles.pick, wide && { width: '38%' }, { backgroundColor: colors.warm, borderColor: colors.line }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${pick.recipe.name}, ${pick.recipe.minutes} minutes. Open recipe.`}
+            onPress={() => openRecipe(pick.recipe.id)}
+            style={({ pressed }) => [
+              styles.pick,
+              wide && { width: '38%' },
+              { backgroundColor: colors.warm, borderColor: colors.line, opacity: pressed ? 0.75 : 1 },
+            ]}>
             <DishArt recipeId={pick.recipe.id} imageUrl={pick.recipe.imageUrl} size={wide ? 94 : 68} />
             <View style={{ flex: 1, gap: 4 }}>
               <AppText variant="eyebrow" color={colors.sub}>
@@ -88,9 +96,9 @@ export default function HomeScreen() {
               </AppText>
               <AppText variant="subheading">{pick.recipe.name}</AppText>
               <AppText variant="meta" color={colors.sub}>{pick.recipe.minutes} min · {pick.recipe.panLabel}</AppText>
-              <TextLink label="View recipe" onPress={() => openRecipe(pick.recipe.id)} style={{ alignSelf: 'flex-start', marginTop: 5 }} />
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.sub} />
+          </Pressable>
         )}
       </View>
 
@@ -98,12 +106,11 @@ export default function HomeScreen() {
         <View style={{ flex: 1, gap: 13 }}>
           <View style={styles.feedHeading}>
             <AppText accessibilityRole="header" variant="heading" style={{ flexShrink: 1 }}>Recipes for your kitchen</AppText>
-            {selected.length > 0 && <TextLink label="Clear filters" onPress={() => setSelected([])} />}
           </View>
           {state.pantry.length > 0 && (
             <ChipRow>
               {filters.map(({ id, title }) => (
-                <Chip key={id} label={title} selected={selected.includes(id)} onPress={() =>
+                <Chip key={id} label={title} selected={selected.includes(id)} dismissible onPress={() =>
                   setSelected((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id])
                 } />
               ))}
@@ -112,7 +119,7 @@ export default function HomeScreen() {
           {state.pantry.length === 0 ? (
             <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               <AppText color={colors.sub}>Start with a few basics like eggs, rice, or spinach.</AppText>
-              <TextLink label="Browse all recipes" onPress={() => router.navigate('/cook-now')} />
+              <OutlineButton label="Browse all recipes" onPress={() => router.navigate('/cook-now')} />
             </View>
           ) : shortlist.length > 0 ? (
             shortlist.map(({ recipe, match }) => (
@@ -126,18 +133,23 @@ export default function HomeScreen() {
           ) : (
             <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               <AppText color={colors.sub}>No recipes fit these filters.</AppText>
-              {selected.length === 0 && <TextLink label="See more recipes" onPress={() => router.navigate('/cook-now')} />}
+              {selected.length === 0 && <OutlineButton label="See more recipes" onPress={() => router.navigate('/cook-now')} />}
             </View>
           )}
         </View>
         <View style={[styles.sidebar, wide && { width: 304 }]}>
-          <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`View progress. ${streak ? `${streak}-day streak` : 'Your next win'}.`}
+            onPress={() => router.navigate('/progress')}
+            style={({ pressed }) => [styles.panel, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 }]}>
             <View style={styles.winHeader}>
               <View style={styles.flame}><Ionicons name="flame" size={23} color={Brand.ink} /></View>
               <View style={{ flex: 1 }}>
                 <AppText variant="cardTitle">{streak ? `${streak}-day streak` : 'Your next win'}</AppText>
                 <AppText variant="meta" color={colors.sub}>{weekCount} of the last 7 days cooked</AppText>
               </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.sub} />
             </View>
             <View style={styles.week} accessible accessibilityLabel={`Cooked on ${weekCount} of the last seven days`}>
               {week.map((day) => (
@@ -154,15 +166,20 @@ export default function HomeScreen() {
                 Last cooked: {lastCook.name} · {relativeDay(lastCook.cookedAt)}
               </AppText>
             )}
-            <TextLink label="View progress" onPress={() => router.navigate('/progress')} />
-          </View>
-          <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            <AppText variant="cardTitle">On hand</AppText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open pantry, ${state.pantry.length} items.`}
+            onPress={() => router.navigate('/pantry')}
+            style={({ pressed }) => [styles.panel, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 }]}>
+            <View style={styles.panelTitleRow}>
+              <AppText variant="cardTitle">On hand</AppText>
+              <Ionicons name="chevron-forward" size={18} color={colors.sub} />
+            </View>
             <AppText color={colors.sub} variant="meta">
               {state.pantry.length ? state.pantry.slice(0, 4).map(({ name }) => name).join(' · ') : 'Your pantry is empty.'}
             </AppText>
-            <TextLink label={`Open pantry (${state.pantry.length})`} onPress={() => router.navigate('/pantry')} />
-          </View>
+          </Pressable>
         </View>
       </View>
     </Page>
@@ -185,6 +202,7 @@ const styles = StyleSheet.create({
   feedHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   sidebar: { gap: 12 },
   panel: { borderRadius: Radius.xxl, borderWidth: 1, padding: 16, gap: 12 },
+  panelTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   winHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flame: { width: 42, height: 42, borderRadius: 13, backgroundColor: Brand.yolk, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
