@@ -43,8 +43,7 @@ export default function CookScreen() {
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 840 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
       <BackButton accessibilityLabel="Back to ingredients" onPress={goBack} />
-      <AppText variant="eyebrow" color={colors.primary} style={{ marginTop: 18 }}>Cooking mode</AppText>
-      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 6 }}>{recipe.name}</AppText>
+      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 18 }}>{recipe.name}</AppText>
       <AppText color={colors.sub} style={{ marginTop: 6 }}>
         {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
       </AppText>

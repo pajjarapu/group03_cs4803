@@ -24,7 +24,7 @@ export default function SettingsScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <AppText accessibilityRole="header" variant="display">Kitchen settings</AppText>
+      <AppText accessibilityRole="header" variant="display">Settings</AppText>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 18, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Appearance</AppText>
         <SegmentedControl<Appearance>
@@ -51,7 +51,7 @@ export default function SettingsScreen() {
         <TextLink label={`Open pantry (${state.pantry.length})`} onPress={() => router.navigate('/pantry')} />
       </View>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
-        <AppText variant="heading">{state.demo ? 'Demo kitchen' : 'Your kitchen data'}</AppText>
+        <AppText variant="heading">{state.demo ? 'Demo kitchen' : 'Kitchen data'}</AppText>
         {confirm ? (
           <>
             <AppText color={colors.accent}>

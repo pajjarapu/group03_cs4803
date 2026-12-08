@@ -12,13 +12,13 @@ const { htmlRoutes, assets } = require(resolve(dist, 'server/_expo/routes.json')
 const screens = [
   ['/', [/Sign up/, /aria-label="Email"/, /type="password"/]],
   ['/onboarding', [/Set up your kitchen/, /Microwave/, /Cooking skill/, /Your goals/]],
-  ['/pantry', [/Your pantry/, /Eggs/]],
-  ['/home', [/cooking tonight/, /Add ingredients/]],
+  ['/pantry', [/Pantry/, /Eggs/]],
+  ['/home', [/Cook with what you have/, /Add ingredients/]],
   ['/cook-now', [/Find a recipe/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
   ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/cook/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
-  ['/progress', [/Your cooking wins/, /Achievements/, /10 Recipes/]],
-  ['/settings', [/Kitchen settings/, /Reset kitchen/]],
+  ['/progress', [/Progress/, /Achievements/, /10 Recipes/]],
+  ['/settings', [/Settings/, /Reset kitchen/]],
 ];
 
 async function checkScreens() {

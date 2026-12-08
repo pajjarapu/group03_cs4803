@@ -66,7 +66,7 @@ export default function HomeScreen() {
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
         <View style={styles.heroCopy}>
           <AppText accessibilityRole="header" variant="display" style={wide ? styles.wideTitle : styles.title}>
-            What’s cooking tonight?
+            Cook with what you have
           </AppText>
           <View style={styles.actions}>
             <PrimaryButton
@@ -92,7 +92,7 @@ export default function HomeScreen() {
             <DishArt recipeId={pick.recipe.id} imageUrl={pick.recipe.imageUrl} size={wide ? 94 : 68} />
             <View style={{ flex: 1, gap: 4 }}>
               <AppText variant="eyebrow" color={colors.sub}>
-                {pick.match.missing.length || pick.match.low.length ? 'Closest match' : 'Tonight’s pick'} ✦
+                {pick.match.missing.length || pick.match.low.length ? 'Closest match' : 'Best match'}
               </AppText>
               <AppText variant="subheading">{pick.recipe.name}</AppText>
               <AppText variant="meta" color={colors.sub}>{pick.recipe.minutes} min · {pick.recipe.panLabel}</AppText>
@@ -105,7 +105,7 @@ export default function HomeScreen() {
       <View style={[styles.columns, wide && styles.columnsWide]}>
         <View style={{ flex: 1, gap: 13 }}>
           <View style={styles.feedHeading}>
-            <AppText accessibilityRole="header" variant="heading" style={{ flexShrink: 1 }}>Recipes for your kitchen</AppText>
+            <AppText accessibilityRole="header" variant="heading" style={{ flexShrink: 1 }}>Recipe matches</AppText>
           </View>
           {state.pantry.length > 0 && (
             <ChipRow>
@@ -140,13 +140,13 @@ export default function HomeScreen() {
         <View style={[styles.sidebar, wide && { width: 304 }]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`View progress. ${streak ? `${streak}-day streak` : 'Your next win'}.`}
+            accessibilityLabel={`View progress. ${streak ? `${streak}-day streak` : 'Start a streak'}.`}
             onPress={() => router.navigate('/progress')}
             style={({ pressed }) => [styles.panel, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 }]}>
             <View style={styles.winHeader}>
               <View style={styles.flame}><Ionicons name="flame" size={23} color={Brand.ink} /></View>
               <View style={{ flex: 1 }}>
-                <AppText variant="cardTitle">{streak ? `${streak}-day streak` : 'Your next win'}</AppText>
+                <AppText variant="cardTitle">{streak ? `${streak}-day streak` : 'Start a streak'}</AppText>
                 <AppText variant="meta" color={colors.sub}>{weekCount} of the last 7 days cooked</AppText>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.sub} />
@@ -173,7 +173,7 @@ export default function HomeScreen() {
             onPress={() => router.navigate('/pantry')}
             style={({ pressed }) => [styles.panel, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 }]}>
             <View style={styles.panelTitleRow}>
-              <AppText variant="cardTitle">On hand</AppText>
+              <AppText variant="cardTitle">Pantry</AppText>
               <Ionicons name="chevron-forward" size={18} color={colors.sub} />
             </View>
             <AppText color={colors.sub} variant="meta">

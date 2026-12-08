@@ -111,7 +111,7 @@ export default function PantryScreen() {
   return (
     <Page scroll>
       <View style={styles.header}>
-        <AppText accessibilityRole="header" variant="display">Your pantry</AppText>
+        <AppText accessibilityRole="header" variant="display">Pantry</AppText>
         <PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />
       </View>
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>

@@ -45,7 +45,7 @@ export default function RecipeScreen() {
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
       footer={
         <PrimaryButton
-          label="I’m ready"
+          label="Start cooking"
           disabled={!ready}
           onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
@@ -73,7 +73,7 @@ export default function RecipeScreen() {
       )}
 
       <View style={{ marginTop: 16, gap: 7 }}>
-        <AppText variant="eyebrow" color={colors.primary}>Equipment required</AppText>
+        <AppText variant="eyebrow" color={colors.primary}>Equipment</AppText>
         <View style={styles.inline}>
           {recipe.tools.map((tool) => <Badge label={tool} key={tool} />)}
         </View>
