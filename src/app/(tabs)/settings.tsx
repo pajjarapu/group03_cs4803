@@ -24,8 +24,8 @@ export default function SettingsScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <AppText accessibilityRole="header" variant="display">Kitchen settings</AppText>
-      <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 18, backgroundColor: colors.surface, borderColor: colors.line }}>
+      <AppText accessibilityRole="header" variant="display">Settings</AppText>
+      <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 16, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Appearance</AppText>
         <SegmentedControl<Appearance>
           options={[

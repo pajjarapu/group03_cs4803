@@ -20,9 +20,11 @@ export function RecipeLoadState({ failed, status, error, onRetry }: RecipeLoadSt
   const router = useRouter();
 
   return (
-    <Page topPadding={25}>
+    <Page topPadding={22}>
       <View style={{ gap: 8 }}>
-        <AppText variant="heading">{failed ? 'Recipe not found' : 'Loading recipe…'}</AppText>
+        <AppText accessibilityRole="header" variant="display">
+          {failed ? 'Recipe not found' : 'Loading recipe…'}
+        </AppText>
         <AppText color={colors.sub}>
           {failed
             ? status === 'error'

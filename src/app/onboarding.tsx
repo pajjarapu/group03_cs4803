@@ -47,8 +47,8 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <Page scroll topPadding={26} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 25 }}>
+    <Page scroll topPadding={22} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 15 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton onPress={goBack} />
           <Wordmark />
@@ -56,7 +56,7 @@ export default function OnboardingScreen() {
         {!edit && ready && <TextLink label="Skip" onPress={goToPantry} />}
       </View>
       <AppText accessibilityRole="header" variant="display">{edit ? 'Cooking preferences' : 'Set up your kitchen'}</AppText>
-      <View style={{ gap: 22, marginTop: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
+      <View style={{ gap: 22, marginTop: 16, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
         <View style={{ gap: 9 }}>
           <AppText variant="section">How much time do you usually have?</AppText>
           <SegmentedControl options={TIMES.map((label) => ({ label, value: label }))} value={prefs.time}

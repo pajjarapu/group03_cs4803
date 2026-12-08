@@ -109,9 +109,9 @@ export default function PantryScreen() {
   const countLabel = `${state.pantry.length} item${state.pantry.length === 1 ? '' : 's'} · ${lowCount} running low`;
 
   return (
-    <Page scroll>
+    <Page scroll topPadding={22}>
       <View style={styles.header}>
-        <AppText accessibilityRole="header" variant="display">Your pantry</AppText>
+        <AppText accessibilityRole="header" variant="display">Pantry</AppText>
         <PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />
       </View>
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>

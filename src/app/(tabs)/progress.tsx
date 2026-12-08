@@ -30,7 +30,7 @@ export default function ProgressScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <AppText accessibilityRole="header" variant="display">Your cooking wins</AppText>
+      <AppText accessibilityRole="header" variant="display">Progress</AppText>
 
       <View style={[styles.hero, { backgroundColor: Brand.yolk }]}>
         <View style={styles.heroTop}>
