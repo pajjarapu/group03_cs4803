@@ -64,9 +64,6 @@ export function AchievementDetailModal({ achievement, onClose }: AchievementDeta
           </AppText>
 
           <View style={styles.copy}>
-            <AppText variant="eyebrow" color={colors.sub}>
-              {unlocked ? 'How you earned it' : 'How to earn it'}
-            </AppText>
             <AppText color={colors.sub} align="center">{achievement.description}</AppText>
           </View>
 
