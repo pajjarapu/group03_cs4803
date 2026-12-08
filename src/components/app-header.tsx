@@ -77,10 +77,12 @@ export function HeaderIconButton({
   icon,
   label,
   onPress,
+  badge = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
+  badge?: boolean;
 }) {
   const { colors } = useTheme();
 
@@ -92,6 +94,9 @@ export function HeaderIconButton({
       onPress={onPress}
       style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}>
       <Ionicons name={icon} size={24} color={colors.fg} />
+      {badge && (
+        <View style={[styles.badge, { backgroundColor: colors.primary, borderColor: colors.bg }]} />
+      )}
     </Pressable>
   );
 }
@@ -110,6 +115,15 @@ const styles = StyleSheet.create({
   sideRight: { alignItems: 'flex-end' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 1,
+  },
   title: {
     fontFamily: Fonts.bold,
     fontSize: 20,
