@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AchievementDetailModal } from '@/components/achievement-detail-modal';
 import { AppText } from '@/components/app-text';
 import { TextLink } from '@/components/button';
 import { Page } from '@/components/page';
@@ -20,6 +21,7 @@ export default function ProgressScreen() {
   const router = useRouter();
   const { state } = useApp();
   const [showHistory, setShowHistory] = useState(false);
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
 
   const week = lastSevenDays(state.cookedDays);
   const achievements = getAchievements(state);
@@ -103,7 +105,11 @@ export default function ProgressScreen() {
         {achievementRows.map((row) => (
           <View key={row[0].id} style={styles.gridRow}>
             {row.map((achievement) => (
-              <AchievementTile key={achievement.id} achievement={achievement} />
+              <AchievementTile
+                key={achievement.id}
+                achievement={achievement}
+                onPress={() => setSelectedAchievement(achievement)}
+              />
             ))}
             {row.length < 3 && <View style={{ flex: 3 - row.length }} />}
           </View>
@@ -156,6 +162,11 @@ export default function ProgressScreen() {
           </AppText>
         )}
       </View>
+
+      <AchievementDetailModal
+        achievement={selectedAchievement}
+        onClose={() => setSelectedAchievement(null)}
+      />
     </Page>
   );
 }
@@ -172,15 +183,25 @@ function StatCard({ value, label }: { value: string; label: string }) {
   );
 }
 
-function AchievementTile({ achievement }: { achievement: Achievement }) {
+function AchievementTile({
+  achievement,
+  onPress,
+}: {
+  achievement: Achievement;
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
   const { unlocked } = achievement;
 
   return (
-    <View
-      style={[
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${achievement.name}. ${unlocked ? 'Unlocked' : achievement.progress ? `Progress ${achievement.progress}` : 'Locked'}. Tap for details.`}
+      onPress={onPress}
+      style={({ pressed }) => [
         styles.tile,
         { borderColor: colors.line, backgroundColor: colors.surface },
+        pressed && { opacity: 0.7 },
       ]}>
       <View
         style={{
@@ -214,7 +235,7 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
           {achievement.progress}
         </AppText>
       )}
-    </View>
+    </Pressable>
   );
 }
 
