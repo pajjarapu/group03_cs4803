@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { HeaderIconButton } from '@/components/app-header';
 import { AppText } from '@/components/app-text';
-import { OutlineButton, TextLink } from '@/components/button';
+import { OutlineButton } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
@@ -30,7 +30,7 @@ export default function CookNowScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { state, ready } = useApp();
-  const { recipes, status, refresh } = useRecipeCatalog();
+  const { recipes, status } = useRecipeCatalog();
   const [filters, setFilters] = useState<RecipeFilters>(() => defaultRecipeFilters(state.prefs));
   const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState<RecipeSort>('Best match');
@@ -91,24 +91,9 @@ export default function CookNowScreen() {
       }>
       <RecipeSourceNotice />
 
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}>
-        <AppText variant="meta" color={colors.sub}>
-          {customFilters ? 'Custom filters' : 'Using your kitchen preferences'}
-        </AppText>
-        <TextLink label="Adjust filters" onPress={() => setShowFilters(true)} />
-      </View>
-
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 }}>
-        <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
-        <TextLink label="Shuffle recipes" onPress={refresh} />
-      </View>
+      {!customFilters && (
+        <AppText variant="meta" color={colors.sub}>Using your kitchen preferences</AppText>
+      )}
 
       <View style={{ marginTop: 16, gap: 8 }}>
         <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
