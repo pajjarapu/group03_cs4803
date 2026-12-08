@@ -4,25 +4,22 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Wordmark } from '@/components/brand';
-import { OutlineButton, PrimaryButton } from '@/components/button';
+import { PrimaryButton } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
-import { RecipeCard } from '@/components/recipe-card';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
-import { useToast } from '@/components/toast';
 import { currentStreak, lastSevenDays, relativeDay } from '@/lib/dates';
 import { isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
-import { Brand, Fonts, Radius } from '@/theme/tokens';
+import { Brand, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function HomeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, ready: kitchenReady, hideRecipe, showRecipe } = useApp();
+  const { state, ready: kitchenReady } = useApp();
   const { recipes } = useRecipeCatalog();
-  const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const wide = kitchenReady && width >= 900;
   const week = lastSevenDays(state.cookedDays);
@@ -37,7 +34,6 @@ export default function HomeScreen() {
     a.recipe.minutes - b.recipe.minutes,
   );
   const ready = matches.filter(({ match }) => match.missing.length === 0 && match.low.length === 0);
-  const preview = matches.slice(0, 3);
   const pick = state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined;
   const openRecipe = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
 
@@ -49,29 +45,13 @@ export default function HomeScreen() {
       </View>
       <RecipeSourceNotice />
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
-        <View style={styles.heroCopy}>
-          <AppText accessibilityRole="header" variant="display" style={wide ? styles.wideTitle : styles.title}>
-            What’s cooking tonight?
-          </AppText>
-          <View style={styles.actions}>
-            <PrimaryButton
-              label={state.pantry.length ? 'Find recipes' : 'Add ingredients'}
-              onPress={() => router.navigate(state.pantry.length ? '/cook-now' : '/pantry')}
-              style={styles.action}
-            />
-            {state.pantry.length > 0 && (
-              <OutlineButton label="Edit pantry" onPress={() => router.navigate('/pantry')} style={styles.action} />
-            )}
-          </View>
-        </View>
-        {pick && (
+        {pick ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${pick.recipe.name}, ${pick.recipe.minutes} minutes. Open recipe.`}
             onPress={() => openRecipe(pick.recipe.id)}
             style={({ pressed }) => [
               styles.pick,
-              wide && { width: '38%' },
               { backgroundColor: colors.warm, borderColor: colors.line, opacity: pressed ? 0.75 : 1 },
             ]}>
             <DishArt recipeId={pick.recipe.id} imageUrl={pick.recipe.imageUrl} size={wide ? 94 : 68} />
@@ -84,41 +64,28 @@ export default function HomeScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.sub} />
           </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add pantry ingredients"
+            onPress={() => router.navigate('/pantry')}
+            style={({ pressed }) => [
+              styles.pick,
+              { backgroundColor: colors.warm, borderColor: colors.line, opacity: pressed ? 0.75 : 1 },
+            ]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <AppText variant="eyebrow" color={colors.sub}>Tonight’s pick</AppText>
+              <AppText variant="subheading">Add a few ingredients</AppText>
+              <AppText variant="meta" color={colors.sub}>Then we’ll suggest something to cook.</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.sub} />
+          </Pressable>
         )}
       </View>
 
       <View style={[styles.columns, wide && styles.columnsWide]}>
         <View style={{ flex: 1, gap: 13 }}>
-          <View style={styles.feedHeading}>
-            <AppText accessibilityRole="header" variant="heading" style={{ flexShrink: 1 }}>Recipes for your kitchen</AppText>
-          </View>
-          {state.pantry.length === 0 ? (
-            <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-              <AppText color={colors.sub}>Start with a few basics like eggs, rice, or spinach.</AppText>
-              <OutlineButton label="Browse all recipes" onPress={() => router.navigate('/cook-now')} />
-            </View>
-          ) : preview.length > 0 ? (
-            <>
-              {preview.map(({ recipe, match }) => (
-                <RecipeCard key={recipe.id} recipe={recipe} match={match} onPress={() => openRecipe(recipe.id)}
-                  onDismiss={() => {
-                    hideRecipe(recipe);
-                    showToast(`Hid ${recipe.name} from Home for 30 days`, { actionLabel: 'Undo', onAction: () => showRecipe(recipe.id) });
-                  }}
-                />
-              ))}
-              <OutlineButton
-                label="Find more recipes"
-                onPress={() => router.navigate('/cook-now')}
-                style={{ marginTop: 4 }}
-              />
-            </>
-          ) : (
-            <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-              <AppText color={colors.sub}>No recipes fit your kitchen right now.</AppText>
-              <OutlineButton label="Find more recipes" onPress={() => router.navigate('/cook-now')} />
-            </View>
-          )}
+          <PrimaryButton label="Find more recipes" onPress={() => router.navigate('/cook-now')} />
         </View>
         <View style={[styles.sidebar, wide && { width: 304 }]}>
           <Pressable
@@ -172,17 +139,11 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 22 },
   demo: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
-  hero: { borderRadius: Radius.xxl, padding: 20, gap: 18 },
-  heroWide: { flexDirection: 'row', alignItems: 'center', padding: 30, gap: 30 },
-  heroCopy: { flex: 1, gap: 9 },
-  title: { fontSize: 38, lineHeight: 40, fontFamily: Fonts.extrabold, letterSpacing: -1.75 },
-  wideTitle: { fontSize: 56, lineHeight: 55, fontFamily: Fonts.extrabold, letterSpacing: -2.6 },
-  actions: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 9 },
-  action: { paddingHorizontal: 14, minHeight: 52 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 12, borderRadius: Radius.xl, borderWidth: 1, flexBasis: 'auto', flexGrow: 0, flexShrink: 1, maxWidth: 390 },
+  hero: { borderRadius: Radius.xxl, padding: 20 },
+  heroWide: { padding: 30 },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 12, borderRadius: Radius.xl, borderWidth: 1, alignSelf: 'stretch' },
   columns: { gap: 20, marginTop: 27 },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
-  feedHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   sidebar: { gap: 12 },
   panel: { borderRadius: Radius.xxl, borderWidth: 1, padding: 16, gap: 12 },
   panelTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
