@@ -21,7 +21,7 @@ import { Brand, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { AppText } from './app-text';
-import { BackButton, PrimaryButton } from './button';
+import { PrimaryButton } from './button';
 import { Confetti } from './confetti';
 
 const CELEBRATION_SOUND = require('../../assets/sounds/achievement-celebration.wav');
@@ -187,10 +187,6 @@ function Celebration({ badges, onClose }: {
                 onClose();
                 router.navigate('/progress');
               }} />
-              <BackButton accessibilityLabel="Back to Home" onPress={() => {
-                onClose();
-                router.navigate('/home');
-              }} style={styles.homeLink} />
             </View>
           </ScrollView>
           <Pressable
@@ -238,7 +234,6 @@ const styles = StyleSheet.create({
   badges: { alignSelf: 'stretch', gap: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: Radius.md },
   actions: { alignSelf: 'stretch', marginTop: 6, gap: 8 },
-  homeLink: { alignSelf: 'center', marginTop: 4 },
   close: {
     position: 'absolute', top: 12, right: 12, width: 44, height: 44, borderRadius: 22, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center',
