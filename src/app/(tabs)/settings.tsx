@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BackButton, OutlineButton, PrimaryButton, TextLink } from '@/components/button';
+import { OutlineButton, PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EQUIPMENT } from '@/lib/kitchen';
@@ -76,7 +76,7 @@ export default function SettingsScreen() {
           </>
         )}
       </View>
-      <BackButton accessibilityLabel="Back to sign-up" onPress={() => router.replace('/')} style={{ alignSelf: 'center', marginTop: 20 }} />
+      <OutlineButton label="Log out" onPress={() => router.replace('/')} style={{ marginTop: 20 }} />
     </Page>
   );
 }
