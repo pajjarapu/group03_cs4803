@@ -18,6 +18,7 @@ export const CUSTOM_RECIPES: Recipe[] = [
     description:
       'Crackers topped with creamy peanut butter, grape jelly and crisp apple slices make a playful after-school snack or kids’ party appetizer.',
     servings: '8 servings',
+    servingsCount: 8,
     category: 'Appetizers & Snacks',
     tags: ['No-cook', 'Kid-friendly', 'After school', 'Party'],
     sourceUrl: 'https://www.snackworks.com/recipes/ritz-pb-j-butterflies-249663/',

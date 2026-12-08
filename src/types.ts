@@ -38,6 +38,8 @@ export type Recipe = {
   description?: string;
   /** Optional yield label, e.g. "8 servings". */
   servings?: string;
+  /** Base number of servings used to scale ingredient amounts. */
+  servingsCount?: number;
   ingredients: RecipeIngredient[];
   steps: string[];
   /** Photo from TheMealDB. */
