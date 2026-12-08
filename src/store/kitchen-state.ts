@@ -78,6 +78,7 @@ export function createInitialState(demo = false, now = new Date()): AppState {
         name: 'Teriyaki Chicken Casserole',
         cookedAt: addDays(now, -1).toISOString(),
         rating: 4,
+        imageUrl: 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
       },
       {
         id: 'seed-chicken-handi',
@@ -85,6 +86,7 @@ export function createInitialState(demo = false, now = new Date()): AppState {
         name: 'Chicken Handi',
         cookedAt: addDays(now, -3).toISOString(),
         rating: 5,
+        imageUrl: 'https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg',
       },
     ] : [],
     hiddenRecipes: {},

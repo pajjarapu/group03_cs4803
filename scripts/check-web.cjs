@@ -13,7 +13,7 @@ const screens = [
   ['/', [/Sign up/, /aria-label="Email"/, /type="password"/]],
   ['/onboarding', [/Set up your kitchen/, /Microwave/, /Cooking skill/, /Your goals/]],
   ['/pantry', [/Your pantry/, /Eggs/]],
-  ['/home', [/cooking tonight/, /Add ingredients/]],
+  ['/home', [/cooking tonight/, /Find more recipes/]],
   ['/cook-now', [/Find a recipe/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
   ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/cook/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
