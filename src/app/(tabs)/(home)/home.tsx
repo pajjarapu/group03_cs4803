@@ -12,7 +12,7 @@ import { currentStreak, lastSevenDays, relativeDay } from '@/lib/dates';
 import { isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
-import { Brand, Radius } from '@/theme/tokens';
+import { Brand, Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function HomeScreen() {
@@ -45,6 +45,12 @@ export default function HomeScreen() {
       </View>
       <RecipeSourceNotice />
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
+        <AppText
+          accessibilityRole="header"
+          variant="display"
+          style={wide ? styles.wideTitle : styles.title}>
+          What’s cooking tonight?
+        </AppText>
         {pick ? (
           <Pressable
             accessibilityRole="button"
@@ -139,8 +145,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 22 },
   demo: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
-  hero: { borderRadius: Radius.xxl, padding: 20 },
+  hero: { borderRadius: Radius.xxl, padding: 20, gap: 18 },
   heroWide: { padding: 30 },
+  title: { fontSize: 38, lineHeight: 40, fontFamily: Fonts.extrabold, letterSpacing: -1.75 },
+  wideTitle: { fontSize: 56, lineHeight: 55, fontFamily: Fonts.extrabold, letterSpacing: -2.6 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 12, borderRadius: Radius.xl, borderWidth: 1, alignSelf: 'stretch' },
   columns: { gap: 20, marginTop: 27 },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
