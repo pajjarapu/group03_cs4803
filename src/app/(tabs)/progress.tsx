@@ -7,7 +7,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { TextLink } from '@/components/button';
 import { Page } from '@/components/page';
-import { ScreenHeader } from '@/components/screen-header';
 import { DishArt } from '@/components/dish-art';
 import { SectionHeader } from '@/components/section-header';
 import { getAchievements, type Achievement } from '@/lib/achievements';
@@ -30,8 +29,7 @@ export default function ProgressScreen() {
   const history = showHistory ? state.history : state.history.slice(0, 2);
 
   return (
-    <Page scroll topPadding={22}>
-      <ScreenHeader title="Progress" />
+    <Page scroll title="Progress">
 
       <View style={[styles.hero, { backgroundColor: Brand.yolk }]}>
         <View style={styles.heroTop}>
@@ -222,7 +220,6 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
 
 const styles = StyleSheet.create({
   hero: {
-    marginTop: 16,
     borderRadius: 20,
     padding: 20,
     gap: 20,

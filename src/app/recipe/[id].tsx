@@ -5,7 +5,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Badge } from '@/components/badge';
-import { BackButton, PrimaryButton, TextLink } from '@/components/button';
+import { PrimaryButton, TextLink } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeLoadState } from '@/components/recipe-load-state';
@@ -33,6 +33,8 @@ export default function RecipeScreen() {
         status={catalogStatus}
         error={catalogError}
         onRetry={retry}
+        onBack={goBack}
+        backLabel="Back to recipes"
       />
     );
   }
@@ -42,7 +44,11 @@ export default function RecipeScreen() {
   const panel = { backgroundColor: colors.surface, borderColor: colors.line };
 
   return (
-    <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
+    <Page
+      scroll
+      onBack={goBack}
+      backLabel="Back to recipes"
+      contentStyle={{ maxWidth: 1040 }}
       footer={
         <PrimaryButton
           label="I’m ready"
@@ -50,23 +56,20 @@ export default function RecipeScreen() {
           onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
       }>
-      <View style={styles.headerRow}>
-        <BackButton accessibilityLabel="Back to recipes" onPress={goBack} style={styles.back} />
-        <View style={[styles.hero, { backgroundColor: colors.warm }]}>
-          <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
-          <View style={{ flex: 1, gap: 7 }}>
-            <AppText accessibilityRole="header" variant={wide ? 'display' : 'heading'}>{recipe.name}</AppText>
-            <View style={styles.inline}>
-              <Badge label={`${recipe.minutes} min`} />
-              <Badge label={recipe.difficulty} />
-              <Badge label={recipe.panLabel} />
-              {recipe.servings && <Badge label={recipe.servings} />}
-              {recipe.category && <Badge label={recipe.category} />}
-              {recipe.area && <Badge label={recipe.area} />}
-              {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
-            </View>
-            <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
+      <View style={[styles.hero, { backgroundColor: colors.warm }]}>
+        <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
+        <View style={{ flex: 1, gap: 7 }}>
+          <AppText accessibilityRole="header" variant={wide ? 'display' : 'heading'}>{recipe.name}</AppText>
+          <View style={styles.inline}>
+            <Badge label={`${recipe.minutes} min`} />
+            <Badge label={recipe.difficulty} />
+            <Badge label={recipe.panLabel} />
+            {recipe.servings && <Badge label={recipe.servings} />}
+            {recipe.category && <Badge label={recipe.category} />}
+            {recipe.area && <Badge label={recipe.area} />}
+            {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
           </View>
+          <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
         </View>
       </View>
 
@@ -131,9 +134,7 @@ export default function RecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  back: { marginTop: -2 },
-  hero: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: 14, gap: 14, borderRadius: Radius.xxl },
+  hero: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 14, borderRadius: Radius.xxl },
   inline: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { borderWidth: 1, borderRadius: Radius.xxl, padding: 15, gap: 10 },
   panelHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

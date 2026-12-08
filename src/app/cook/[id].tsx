@@ -6,7 +6,6 @@ import { AppText } from '@/components/app-text';
 import { PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { RecipeLoadState } from '@/components/recipe-load-state';
-import { ScreenHeader } from '@/components/screen-header';
 import { StepTimer } from '@/components/step-timer';
 import { useRecipe } from '@/hooks/use-recipe';
 import { extractStepTimers } from '@/lib/step-timers';
@@ -36,14 +35,20 @@ export default function CookScreen() {
         status={catalogStatus}
         error={catalogError}
         onRetry={retry}
+        onBack={goBack}
+        backLabel="Back to ingredients"
       />
     );
   }
 
   return (
-    <Page scroll topPadding={22} contentStyle={{ maxWidth: 840 }}
+    <Page
+      scroll
+      onBack={goBack}
+      backLabel="Back to ingredients"
+      contentStyle={{ maxWidth: 840 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
-      <ScreenHeader title={recipe.name} onBack={goBack} backLabel="Back to ingredients" />
+      <AppText accessibilityRole="header" variant="display">{recipe.name}</AppText>
       <AppText color={colors.sub} style={{ marginTop: 8 }}>
         Cooking mode · {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
       </AppText>

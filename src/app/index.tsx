@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Wordmark } from '@/components/brand';
 import { PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { TextField } from '@/components/text-field';
@@ -45,10 +44,8 @@ export default function SignUpScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Page scroll topPadding={42} contentStyle={styles.page}>
-        <Wordmark />
+      <Page scroll title="Sign up" contentStyle={styles.page}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <AppText accessibilityRole="header" variant="title">Sign up</AppText>
           <AppText variant="meta" color={colors.sub} style={[styles.notice, { backgroundColor: colors.surfaceAlt }]}>
             Use a sample email and password for this prototype. Neither is saved.
           </AppText>

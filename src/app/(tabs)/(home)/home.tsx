@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Wordmark } from '@/components/brand';
 import { PrimaryButton } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
@@ -47,14 +46,18 @@ export default function HomeScreen() {
   const openRecipe = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
 
   return (
-    <Page scroll topPadding={wide ? 34 : 22} contentStyle={{ maxWidth: 1120 }}>
-      <View style={styles.header}>
-        <Wordmark />
-        {state.demo && <AppText variant="label" color={colors.badgeFg} style={[styles.demo, { backgroundColor: colors.badgeBg }]}>Demo kitchen</AppText>}
-      </View>
+    <Page scroll wordmark contentStyle={{ maxWidth: 1120 }}>
       <RecipeSourceNotice />
       <View style={[styles.hero, wide && styles.heroWide, { backgroundColor: colors.surfaceAlt }]}>
         <View style={styles.heroMain}>
+          {state.demo && (
+            <AppText
+              variant="label"
+              color={colors.badgeFg}
+              style={[styles.demo, { backgroundColor: colors.badgeBg, alignSelf: 'flex-start' }]}>
+              Demo kitchen
+            </AppText>
+          )}
           <AppText
             accessibilityRole="header"
             variant="display"
@@ -208,7 +211,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 22 },
   demo: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   hero: { borderRadius: Radius.xxl, padding: 20, gap: 18 },
   heroWide: { flexDirection: 'row', alignItems: 'stretch', padding: 30, gap: 24 },

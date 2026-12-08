@@ -11,10 +11,10 @@ const { htmlRoutes, assets } = require(resolve(dist, 'server/_expo/routes.json')
 
 const screens = [
   ['/', [/Sign up/, /aria-label="Email"/, /type="password"/]],
-  ['/onboarding', [/Set up your kitchen/, /Microwave/, /Cooking skill/, /Your goals/]],
+  ['/onboarding', [/Kitchen setup/, /Microwave/, /Cooking skill/, /Your goals/]],
   ['/pantry', [/Pantry/, /Eggs/]],
   ['/home', [/cooking tonight/, /Find more recipes/]],
-  ['/cook-now', [/Find a recipe/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
+  ['/cook-now', [/Recipes/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
   ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/cook/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/progress', [/Progress/, /Achievements/, /10 Recipes/]],

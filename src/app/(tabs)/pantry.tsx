@@ -3,11 +3,11 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { HeaderIconButton } from '@/components/app-header';
 import { AppText } from '@/components/app-text';
-import { PillButton, PrimaryButton, TextLink } from '@/components/button';
+import { PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
-import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
@@ -110,11 +110,16 @@ export default function PantryScreen() {
   const countLabel = `${state.pantry.length} item${state.pantry.length === 1 ? '' : 's'} · ${lowCount} running low`;
 
   return (
-    <Page scroll topPadding={22}>
-      <ScreenHeader
-        title="Pantry"
-        right={<PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />}
-      />
+    <Page
+      scroll
+      title="Pantry"
+      headerRight={
+        <HeaderIconButton
+          icon="add"
+          label="Bulk add ingredients"
+          onPress={() => openDropdown(true)}
+        />
+      }>
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>
         {countLabel}
       </AppText>

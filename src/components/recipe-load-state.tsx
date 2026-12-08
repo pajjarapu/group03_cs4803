@@ -13,18 +13,27 @@ type RecipeLoadStateProps = {
   status: CatalogStatus;
   error: string | null;
   onRetry: () => void;
+  onBack?: () => void;
+  backLabel?: string;
 };
 
-export function RecipeLoadState({ failed, status, error, onRetry }: RecipeLoadStateProps) {
+export function RecipeLoadState({
+  failed,
+  status,
+  error,
+  onRetry,
+  onBack,
+  backLabel,
+}: RecipeLoadStateProps) {
   const { colors } = useTheme();
   const router = useRouter();
 
   return (
-    <Page topPadding={22}>
-      <View style={{ gap: 8 }}>
-        <AppText accessibilityRole="header" variant="display">
-          {failed ? 'Recipe not found' : 'Loading recipe…'}
-        </AppText>
+    <Page
+      title={failed ? 'Recipe not found' : 'Loading recipe'}
+      onBack={onBack}
+      backLabel={backLabel}>
+      <View style={{ gap: 12 }}>
         <AppText color={colors.sub}>
           {failed
             ? status === 'error'

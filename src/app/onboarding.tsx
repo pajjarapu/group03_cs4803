@@ -6,7 +6,6 @@ import { AppText } from '@/components/app-text';
 import { PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
-import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { DIETARY, EQUIPMENT } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
@@ -47,15 +46,13 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <Page scroll topPadding={22} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
-      <ScreenHeader
-        title={edit ? 'Cooking preferences' : 'Set up your kitchen'}
-        onBack={goBack}
-        right={!edit && ready
-          ? <TextLink label="Skip" onPress={goToPantry} style={{ marginTop: 11 }} />
-          : undefined}
-      />
-      <View style={{ gap: 22, marginTop: 16, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
+    <Page
+      scroll
+      title={edit ? 'Preferences' : 'Kitchen setup'}
+      onBack={goBack}
+      headerRight={!edit && ready ? <TextLink label="Skip" onPress={goToPantry} /> : undefined}
+      footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
+      <View style={{ gap: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
         <View style={{ gap: 9 }}>
           <AppText variant="section">How much time do you usually have?</AppText>
           <SegmentedControl options={TIMES.map((label) => ({ label, value: label }))} value={prefs.time}
