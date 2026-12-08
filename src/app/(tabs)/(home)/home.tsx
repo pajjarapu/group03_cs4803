@@ -1,31 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Wordmark } from '@/components/brand';
 import { OutlineButton, PrimaryButton } from '@/components/button';
-import { Chip, ChipRow } from '@/components/chip';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
 import { useToast } from '@/components/toast';
 import { currentStreak, lastSevenDays, relativeDay } from '@/lib/dates';
-import { isOnePan, isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
+import { isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Brand, Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
-
-const filters = [
-  { id: 'ready', title: 'Ready to cook' },
-  { id: 'quick', title: '30 min or less' },
-  { id: 'one-pan', title: 'One pan' },
-] as const;
-
-type Filter = (typeof filters)[number]['id'];
 
 export default function HomeScreen() {
   const { colors } = useTheme();
@@ -35,7 +25,6 @@ export default function HomeScreen() {
   const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const wide = kitchenReady && width >= 900;
-  const [selected, setSelected] = useState<Filter[]>([]);
   const week = lastSevenDays(state.cookedDays);
   const weekCount = week.filter((day) => day.cooked).length;
   const streak = currentStreak(state.cookedDays);
@@ -48,11 +37,7 @@ export default function HomeScreen() {
     a.recipe.minutes - b.recipe.minutes,
   );
   const ready = matches.filter(({ match }) => match.missing.length === 0 && match.low.length === 0);
-  const shortlist = matches.filter(({ recipe, match }) =>
-    (!selected.includes('ready') || (!match.missing.length && !match.low.length)) &&
-    (!selected.includes('quick') || recipe.minutes <= 30) &&
-    (!selected.includes('one-pan') || isOnePan(recipe)),
-  );
+  const preview = matches.slice(0, 3);
   const pick = state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined;
   const openRecipe = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
 
@@ -107,33 +92,31 @@ export default function HomeScreen() {
           <View style={styles.feedHeading}>
             <AppText accessibilityRole="header" variant="heading" style={{ flexShrink: 1 }}>Recipes for your kitchen</AppText>
           </View>
-          {state.pantry.length > 0 && (
-            <ChipRow>
-              {filters.map(({ id, title }) => (
-                <Chip key={id} label={title} selected={selected.includes(id)} dismissible onPress={() =>
-                  setSelected((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id])
-                } />
-              ))}
-            </ChipRow>
-          )}
           {state.pantry.length === 0 ? (
             <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               <AppText color={colors.sub}>Start with a few basics like eggs, rice, or spinach.</AppText>
               <OutlineButton label="Browse all recipes" onPress={() => router.navigate('/cook-now')} />
             </View>
-          ) : shortlist.length > 0 ? (
-            shortlist.map(({ recipe, match }) => (
-              <RecipeCard key={recipe.id} recipe={recipe} match={match} onPress={() => openRecipe(recipe.id)}
-                onDismiss={() => {
-                  hideRecipe(recipe);
-                  showToast(`Hid ${recipe.name} from Home for 30 days`, { actionLabel: 'Undo', onAction: () => showRecipe(recipe.id) });
-                }}
+          ) : preview.length > 0 ? (
+            <>
+              {preview.map(({ recipe, match }) => (
+                <RecipeCard key={recipe.id} recipe={recipe} match={match} onPress={() => openRecipe(recipe.id)}
+                  onDismiss={() => {
+                    hideRecipe(recipe);
+                    showToast(`Hid ${recipe.name} from Home for 30 days`, { actionLabel: 'Undo', onAction: () => showRecipe(recipe.id) });
+                  }}
+                />
+              ))}
+              <OutlineButton
+                label="Find more recipes"
+                onPress={() => router.navigate('/cook-now')}
+                style={{ marginTop: 4 }}
               />
-            ))
+            </>
           ) : (
             <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-              <AppText color={colors.sub}>No recipes fit these filters.</AppText>
-              {selected.length === 0 && <OutlineButton label="See more recipes" onPress={() => router.navigate('/cook-now')} />}
+              <AppText color={colors.sub}>No recipes fit your kitchen right now.</AppText>
+              <OutlineButton label="Find more recipes" onPress={() => router.navigate('/cook-now')} />
             </View>
           )}
         </View>
