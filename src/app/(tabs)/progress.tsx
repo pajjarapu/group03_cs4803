@@ -13,13 +13,14 @@ import { SectionHeader } from '@/components/section-header';
 import { getAchievements, type Achievement } from '@/lib/achievements';
 import { currentStreak, lastSevenDays, relativeDay, starString } from '@/lib/dates';
 import { useApp } from '@/store/app-store';
+import { photoSource } from '@/lib/stoveside-api';
 import { Brand, Fonts, Radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function ProgressScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state } = useApp();
+  const { state, token } = useApp();
   const [showHistory, setShowHistory] = useState(false);
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
 
@@ -140,7 +141,7 @@ export default function ProgressScreen() {
             style={({ pressed }) => [styles.historyRow, { opacity: pressed ? 0.7 : 1 }]}>
             {entry.photoUri ? (
               <Image
-                source={{ uri: entry.photoUri }}
+                source={photoSource(entry.photoUri, token)}
                 style={{ width: 44, height: 44, borderRadius: 8 }}
                 contentFit="cover"
               />

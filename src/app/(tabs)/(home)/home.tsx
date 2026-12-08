@@ -8,8 +8,10 @@ import { PrimaryButton } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
+import { FEATURED_RECIPE_ID } from '@/data/custom-recipes';
 import { currentStreak, lastSevenDays, relativeDay } from '@/lib/dates';
 import { isRecipeHidden, kitchenMatches, timeLimit } from '@/lib/kitchen';
+import { photoSource } from '@/lib/stoveside-api';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Brand, Fonts, Radius } from '@/theme/tokens';
@@ -18,7 +20,7 @@ import { useTheme } from '@/theme/use-theme';
 export default function HomeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, ready: kitchenReady } = useApp();
+  const { state, ready: kitchenReady, token } = useApp();
   const { recipes } = useRecipeCatalog();
   const { width } = useWindowDimensions();
   const wide = kitchenReady && width >= 900;
@@ -34,7 +36,8 @@ export default function HomeScreen() {
     a.recipe.minutes - b.recipe.minutes,
   );
   const ready = matches.filter(({ match }) => match.missing.length === 0 && match.low.length === 0);
-  const pick = state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined;
+  const featured = matches.find(({ recipe }) => recipe.id === FEATURED_RECIPE_ID);
+  const pick = featured ?? (state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined);
   const lowNames = state.pantry.filter((item) => item.status === 'low').slice(0, 3).map((item) => item.name);
   const almostThere = matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2);
   const almostThereLabel = almostThere.length === 0
@@ -76,7 +79,7 @@ export default function HomeScreen() {
               <DishArt recipeId={pick.recipe.id} imageUrl={pick.recipe.imageUrl} size={wide ? 94 : 68} />
               <View style={{ flex: 1, gap: 4 }}>
                 <AppText variant="eyebrow" color={colors.sub}>
-                  {pick.match.missing.length || pick.match.low.length ? 'Closest match' : 'Tonight’s pick'}
+                  {featured ? 'Featured recipe' : pick.match.missing.length || pick.match.low.length ? 'Closest match' : 'Tonight’s pick'}
                 </AppText>
                 <AppText variant="subheading">{pick.recipe.name}</AppText>
                 <AppText variant="meta" color={colors.sub}>{pick.recipe.minutes} min · {pick.recipe.panLabel}</AppText>
@@ -176,7 +179,7 @@ export default function HomeScreen() {
                       { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 },
                     ]}>
                     {entry.photoUri ? (
-                      <Image source={{ uri: entry.photoUri }} style={styles.cookAgainPhoto} contentFit="cover" />
+                      <Image source={photoSource(entry.photoUri, token)} style={styles.cookAgainPhoto} contentFit="cover" />
                     ) : (
                       <DishArt recipeId={entry.recipeId} imageUrl={entry.imageUrl} size={52} />
                     )}

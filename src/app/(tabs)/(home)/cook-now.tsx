@@ -9,6 +9,7 @@ import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
 import { RecipeFilterSheet } from '@/components/recipe-filter-sheet';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
+import { FEATURED_RECIPE_ID } from '@/data/custom-recipes';
 import {
   defaultRecipeFilters,
   hasCustomRecipeFilters,
@@ -62,12 +63,13 @@ export default function CookNowScreen() {
     'Best match',
   );
 
+  const featured = matches.find(({ recipe }) => recipe.id === FEATURED_RECIPE_ID);
   const groups = [
     { title: 'Ready to cook', items: matches.filter(({ match }) => !match.missing.length && !match.low.length) },
     { title: 'Check your pantry', items: matches.filter(({ match }) => !match.missing.length && match.low.length) },
     { title: 'Almost there', items: matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2) },
     { title: 'More recipes', items: matches.filter(({ match }) => match.missing.length > 2) },
-  ];
+  ].map(({ title, items }) => ({ title, items: items.filter(({ recipe }) => recipe.id !== featured?.recipe.id) }));
 
   const resetFilters = () => setFilters(defaultRecipeFilters(state.prefs));
 
@@ -87,7 +89,17 @@ export default function CookNowScreen() {
       }>
       <RecipeSourceNotice />
 
-      {groups.map(({ title, items }, index) => (items.length > 0 || index === 0) && (
+      {featured && (
+        <View style={{ marginTop: 24, gap: 10 }}>
+          <AppText accessibilityRole="header" variant="heading">Featured recipe</AppText>
+          <RecipeCard recipe={featured.recipe} match={featured.match} variant="compact"
+            onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: featured.recipe.id } })}
+          />
+        </View>
+      )}
+
+      {groups.map(({ title, items }, index) => (items.length > 0 ||
+        (index === 0 && (!featured || featured.match.missing.length > 0 || featured.match.low.length > 0))) && (
         <View key={title} style={{ marginTop: 24, gap: 10 }}>
           <AppText accessibilityRole="header" variant="heading">{title}</AppText>
           {items.length === 0 && (

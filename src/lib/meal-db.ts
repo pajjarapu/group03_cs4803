@@ -1,18 +1,6 @@
-import { INGREDIENTS, INGREDIENTS_BY_ID } from '@/data/ingredients';
-import { DEFAULT_RECIPE_SERVINGS } from '@/lib/servings';
+import { INGREDIENTS, INGREDIENTS_BY_ID } from '../data/ingredients.ts';
+import { DEFAULT_RECIPE_SERVINGS } from './servings.ts';
 import type { Ingredient, PantryCategory, Recipe, RecipeIngredient } from '@/types';
-
-/**
- * TheMealDB client.
- *
- * The app used to ship hand-written recipes. Everything now comes from the
- * public TheMealDB API (https://www.themealdb.com/documentation). The free
- * "1" key is used unless EXPO_PUBLIC_MEALDB_API_KEY is set.
- */
-
-const API_KEY = process.env.EXPO_PUBLIC_MEALDB_API_KEY ?? '1';
-const BASE_URL = `https://www.themealdb.com/api/json/v1/${API_KEY}`;
-const REQUEST_TIMEOUT_MS = 12_000;
 
 export type MealDbMeal = Record<string, string | null | undefined> & {
   idMeal: string;
@@ -25,78 +13,6 @@ export type MealDbMeal = Record<string, string | null | undefined> & {
   strYoutube?: string | null;
   strSource?: string | null;
 };
-
-type MealsResponse = { meals: MealDbMeal[] | null };
-
-const recipeCache = new Map<string, Recipe>();
-
-function cacheRecipe(recipe: Recipe): Recipe {
-  recipeCache.set(recipe.id, recipe);
-  return recipe;
-}
-
-export function getCachedRecipe(id: string): Recipe | undefined {
-  return recipeCache.get(id);
-}
-
-async function fetchJson<T>(path: string): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    const response = await fetch(BASE_URL + path, { signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(`TheMealDB responded with ${response.status}`);
-    }
-    return (await response.json()) as T;
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('TheMealDB took too long to respond');
-    }
-    throw error;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function lookupMeal(id: string): Promise<Recipe | null> {
-  const cached = recipeCache.get(id);
-  if (cached) return cached;
-
-  const data = await fetchJson<MealsResponse>(`/lookup.php?i=${encodeURIComponent(id)}`);
-  const meal = data.meals?.[0];
-  return meal ? cacheRecipe(mapMealToRecipe(meal)) : null;
-}
-
-/**
- * Load a varied starter catalog. TheMealDB caps text searches at 25 results,
- * so the latest additions plus a handful of random meals gives the feed enough
- * variety without pulling the whole database into the app.
- */
-export async function fetchMealCatalog(randomMeals = 12): Promise<Recipe[]> {
-  const requests: Promise<MealsResponse>[] = [
-    fetchJson<MealsResponse>('/search.php?s='),
-    ...Array.from({ length: randomMeals }, () => fetchJson<MealsResponse>('/random.php')),
-  ];
-
-  const settled = await Promise.allSettled(requests);
-  const meals = settled.flatMap((result) =>
-    result.status === 'fulfilled' ? (result.value.meals ?? []) : [],
-  );
-
-  if (meals.length === 0) {
-    const reason = settled.find((result) => result.status === 'rejected');
-    throw reason?.status === 'rejected' && reason.reason instanceof Error
-      ? reason.reason
-      : new Error('No recipes came back from TheMealDB');
-  }
-
-  const byId = new Map<string, Recipe>();
-  for (const meal of meals) {
-    if (!meal?.idMeal || !meal.strMeal) continue;
-    byId.set(meal.idMeal, mapMealToRecipe(meal));
-  }
-  return [...byId.values()].map(cacheRecipe);
-}
 
 export function mapMealToRecipe(meal: MealDbMeal): Recipe {
   const ingredients = parseIngredients(meal);

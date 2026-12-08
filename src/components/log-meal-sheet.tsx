@@ -6,6 +6,7 @@ import {
   Animated,
   Easing,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isOnePan } from '@/lib/kitchen';
 import { ingredientName } from '@/lib/pantry';
+import { newOperationId } from '@/lib/stoveside-api';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Fonts, Radius } from '@/theme/tokens';
@@ -36,6 +38,20 @@ const DEDUCTION_OPTIONS: { label: string; value: PantryUpdate }[] = [
   { label: 'Have', value: 'have' },
 ];
 
+async function webPhotoJpeg(uri: string) {
+  const image = document.createElement('img');
+  image.src = uri;
+  await image.decode();
+  const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Could not resize this photo.');
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+}
+
 export function LogMealSheet() {
   const { state, closeLogMeal } = useApp();
   const { recipesById } = useRecipeCatalog();
@@ -48,7 +64,7 @@ export function LogMealSheet() {
 }
 
 function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => void }) {
-  const { state, logMeal } = useApp();
+  const { state, account, logMeal } = useApp();
   const { showToast } = useToast();
   const router = useRouter();
   const { colors } = useTheme();
@@ -57,7 +73,10 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
   const recipeId = recipe.id;
 
   const [photoUri, setPhotoUri] = useState<string | undefined>();
+  const [photo, setPhoto] = useState<string>();
   const [rating, setRating] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const [updates, setUpdates] = useState<Record<string, PantryUpdate>>(() => {
     const initial: Record<string, PantryUpdate> = {};
@@ -72,6 +91,8 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
   const translateY = useAnimatedValue(height);
   const scrimOpacity = useAnimatedValue(0);
   const closing = useRef(false);
+  const submitting = useRef(false);
+  const operation = useRef<string>(undefined);
 
   useEffect(() => {
     Animated.parallel([
@@ -92,7 +113,7 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
 
   const dismiss = useCallback(
     (after?: () => void) => {
-      if (closing.current) return;
+      if (closing.current || submitting.current) return;
       closing.current = true;
       Animated.parallel([
         Animated.timing(scrimOpacity, {
@@ -117,27 +138,45 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
   );
 
   const pickPhoto = async () => {
+    if (submitting.current) return;
     if (photoUri) {
       setPhotoUri(undefined);
+      setPhoto(undefined);
       return;
     }
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         quality: 0.7,
+        base64: Boolean(account) && Platform.OS !== 'web',
         selectionLimit: 1,
       });
       if (!result.canceled && result.assets[0]) {
-        setPhotoUri(result.assets[0].uri);
+        const asset = result.assets[0];
+        if (account) {
+          const jpeg = Platform.OS === 'web' ? await webPhotoJpeg(asset.uri) : asset.base64;
+          if (!jpeg || jpeg.length > Math.ceil(2 * 1024 * 1024 / 3) * 4) {
+            showToast('Choose a photo under 2 MB.');
+            return;
+          }
+          setPhoto(jpeg);
+        }
+        setPhotoUri(asset.uri);
       }
     } catch {
       showToast('Photo library is not available on this device');
     }
   };
 
-  const submit = (skipFeedback = false) => {
-    dismiss(() => {
-      logMeal({
+  const submit = async (skipFeedback = false) => {
+    if (submitting.current || closing.current) return;
+    submitting.current = true;
+    setSaving(true);
+    setFailed(false);
+    operation.current ??= newOperationId();
+    let saved = false;
+    try {
+      saved = await logMeal({
         recipeId,
         recipeName: recipe.name,
         recipeImageUrl: recipe.imageUrl,
@@ -147,10 +186,14 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
           status,
         })),
         rating: skipFeedback ? 0 : rating,
-        photoUri: skipFeedback ? undefined : photoUri,
-      });
-      router.navigate('/progress');
-    });
+        photoUri: skipFeedback || account ? undefined : photoUri,
+      }, operation.current, skipFeedback ? undefined : photo);
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+    if (saved) dismiss(() => router.navigate('/progress'));
+    else setFailed(true);
   };
 
   const deductionRows = recipe.ingredients
@@ -312,8 +355,9 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
           </ScrollView>
 
           <View style={{ paddingTop: 16, gap: 12 }}>
-            <PrimaryButton label="Log Meal" onPress={() => submit()} />
-            <TextLink label="Skip feedback & log" onPress={() => submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
+            {failed && <AppText accessibilityRole="alert" color={colors.accent}>Could not confirm your meal was saved. Try again.</AppText>}
+            <PrimaryButton label={saving ? 'Saving…' : failed ? 'Retry saving' : 'Log Meal'} disabled={saving} onPress={() => void submit()} />
+            <TextLink label="Skip feedback & log" onPress={() => void submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
           </View>
         </Animated.View>
       </View>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BackButton, OutlineButton, PrimaryButton, TextLink } from '@/components/button';
+import { OutlineButton, PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EQUIPMENT } from '@/lib/kitchen';
@@ -15,12 +15,40 @@ import { useTheme } from '@/theme/use-theme';
 export default function SettingsScreen() {
   const router = useRouter();
   const { colors, appearance } = useTheme();
-  const { state, resetApp, startKitchen } = useApp();
+  const { state, account, resetApp, startDemo, logout } = useApp();
   const [confirm, setConfirm] = useState<'clear' | 'reset-demo' | null>(null);
+  const [busy, setBusy] = useState(false);
   const { prefs } = state;
   const equipment = prefs.equipment === undefined
     ? 'Any equipment'
     : EQUIPMENT.filter(({ id }) => prefs.equipment?.includes(id)).map(({ label }) => label).join(', ') || 'No cooking equipment';
+
+  const clearKitchen = async () => {
+    if (busy) return;
+    if (confirm === 'reset-demo') {
+      startDemo(true);
+      setConfirm(null);
+      return;
+    }
+    setBusy(true);
+    try {
+      if (!await resetApp()) return;
+      setConfirm(null);
+      router.replace(account ? '/onboarding' : '/');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (await logout()) router.replace('/');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Page scroll title="Settings">
@@ -51,6 +79,7 @@ export default function SettingsScreen() {
       </View>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, marginTop: 14, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">{state.demo ? 'Demo kitchen' : 'Your kitchen data'}</AppText>
+        {account && <AppText color={colors.sub}>{account.email}</AppText>}
         {confirm ? (
           <>
             <AppText color={colors.accent}>
@@ -58,16 +87,8 @@ export default function SettingsScreen() {
                 ? 'This replaces your current demo pantry, preferences, and meal history with sample data.'
                 : 'This clears the current pantry, preferences, and meal history.'}
             </AppText>
-            <PrimaryButton label={confirm === 'reset-demo' ? 'Reset demo data' : 'Clear kitchen'} onPress={() => {
-              if (confirm === 'reset-demo') {
-                startKitchen(true);
-                setConfirm(null);
-              } else {
-                resetApp();
-                router.replace('/');
-              }
-            }} />
-            <TextLink label="Cancel" onPress={() => setConfirm(null)} />
+            <PrimaryButton label={confirm === 'reset-demo' ? 'Reset demo data' : 'Clear kitchen'} disabled={busy} onPress={clearKitchen} />
+            <TextLink label="Cancel" onPress={() => { if (!busy) setConfirm(null); }} />
           </>
         ) : (
           <>
@@ -76,7 +97,7 @@ export default function SettingsScreen() {
           </>
         )}
       </View>
-      <OutlineButton label="Log out" onPress={() => router.replace('/')} style={{ marginTop: 20 }} />
+      <OutlineButton label="Log out" disabled={busy} onPress={signOut} style={{ marginTop: 20 }} />
     </Page>
   );
 }

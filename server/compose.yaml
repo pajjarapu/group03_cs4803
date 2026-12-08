@@ -1,0 +1,19 @@
+name: stoveside
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: stoveside
+      POSTGRES_PASSWORD: stoveside_dev
+      POSTGRES_DB: stoveside
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - stoveside_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stoveside -d stoveside"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  stoveside_pg:

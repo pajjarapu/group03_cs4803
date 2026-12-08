@@ -1,12 +1,14 @@
 import type { Recipe } from '@/types';
 
+export const FEATURED_RECIPE_ID = 'ritz-pb-j-butterflies';
+
 /**
  * Recipes that do not come from TheMealDB. They are shipped with the app and
  * merged into the catalog so they are always available, even offline.
  */
 export const CUSTOM_RECIPES: Recipe[] = [
   {
-    id: 'ritz-pb-j-butterflies',
+    id: FEATURED_RECIPE_ID,
     name: 'RITZ PB & J Butterflies',
     minutes: 10,
     difficulty: 'Easy',

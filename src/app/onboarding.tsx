@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -24,9 +24,10 @@ function toggleChoice(values: string[], label: string) {
 export default function OnboardingScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, ready, startKitchen, setPreferences } = useApp();
+  const { state, ready, account, setPreferences } = useApp();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const [draft, setDraft] = useState<Partial<Preferences>>({});
+  const [saving, setSaving] = useState(false);
   const prefs = { ...state.prefs, ...draft };
 
   const goBack = () => {
@@ -34,24 +35,27 @@ export default function OnboardingScreen() {
     else router.replace(edit ? '/home' : '/');
   };
 
-  const goToPantry = () => {
-    startKitchen(false);
-    router.replace('/pantry');
+  const finish = async (skip = false) => {
+    if (!ready || saving) return;
+    setSaving(true);
+    try {
+      if (!await setPreferences(skip ? {} : draft, !edit)) return;
+      if (edit) goBack();
+      else router.replace('/pantry');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const finish = () => {
-    setPreferences(draft);
-    if (edit) goBack();
-    else goToPantry();
-  };
+  if (ready && !account && !state.demo) return <Redirect href="/" />;
 
   return (
     <Page
       scroll
       title={edit ? 'Preferences' : 'Kitchen setup'}
       onBack={goBack}
-      headerRight={!edit && ready ? <TextLink label="Skip" onPress={goToPantry} /> : undefined}
-      footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
+      headerRight={!edit && ready ? <TextLink label="Skip" onPress={() => void finish(true)} /> : undefined}
+      footer={<PrimaryButton label={saving ? 'Saving…' : edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready || saving} onPress={() => void finish()} />}>
       <View style={{ gap: 22, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
         <View style={{ gap: 9 }}>
           <AppText variant="section">How much time do you usually have?</AppText>

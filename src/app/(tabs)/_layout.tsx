@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,11 +16,14 @@ const tabs = [
 
 export default function TabsLayout() {
   const { colors } = useTheme();
-  const { ready } = useApp();
+  const { ready, state, account } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const desktop = Platform.OS === 'web' && ready && width >= 840;
   const desktopInset = Math.max(24, (width - 1060) / 2);
+
+  if (ready && !account && !state.demo) return <Redirect href="/" />;
+  if (ready && account && !state.started) return <Redirect href="/onboarding" />;
 
   return (
     <Tabs

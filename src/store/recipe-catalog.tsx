@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { CUSTOM_RECIPES, CUSTOM_RECIPES_BY_ID } from '@/data/custom-recipes';
-import { fetchMealCatalog, getCachedRecipe, lookupMeal } from '@/lib/meal-db';
+import { api, ApiError } from '@/lib/stoveside-api';
 import type { Recipe } from '@/types';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
@@ -38,19 +38,21 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
   const [extras, setExtras] = useState<Record<string, Recipe>>({});
   const [status, setStatus] = useState<CatalogStatus>('loading');
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const registerRecipe = useCallback((recipe: Recipe) => {
     setExtras((previous) => previous[recipe.id] ? previous : { ...previous, [recipe.id]: recipe });
   }, []);
 
-  const load = useCallback(() => {
+  useEffect(() => {
     let active = true;
 
-    fetchMealCatalog()
-      .then((loaded) => {
+    api<{ recipes: Recipe[]; limited: boolean }>('/recipes')
+      .then(({ recipes: loaded, limited }) => {
         if (!active) return;
         setRecipes(withCustomRecipes(loaded));
-        setStatus('ready');
+        setStatus(limited ? 'error' : 'ready');
+        setError(limited ? 'Could not refresh recipes from TheMealDB.' : null);
       })
       .catch((reason: unknown) => {
         if (!active) return;
@@ -65,15 +67,13 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
-
-  useEffect(() => load(), [load]);
+  }, [attempt]);
 
   const refresh = useCallback(() => {
     setStatus('loading');
     setError(null);
-    load();
-  }, [load]);
+    setAttempt((previous) => previous + 1);
+  }, []);
 
   const recipesById = useMemo(() => {
     const byId: Record<string, Recipe> = {};
@@ -88,15 +88,14 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
     const custom = CUSTOM_RECIPES_BY_ID[id];
     if (custom) return custom;
 
-    const cached = getCachedRecipe(id);
-    if (cached) {
-      registerRecipe(cached);
-      return cached;
+    try {
+      const recipe = await api<Recipe>(`/recipes/${encodeURIComponent(id)}`);
+      registerRecipe(recipe);
+      return recipe;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
     }
-
-    const recipe = await lookupMeal(id);
-    if (recipe) registerRecipe(recipe);
-    return recipe;
   }, [registerRecipe]);
 
   const value = useMemo<RecipeCatalogValue>(

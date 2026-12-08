@@ -1,7 +1,7 @@
-import { CUSTOM_RECIPES } from '@/data/custom-recipes';
-import { INGREDIENTS_BY_ID, INITIAL_PANTRY } from '@/data/ingredients';
-import { eligibleAchievementIds } from '@/lib/achievements';
-import { addDays, currentStreak, dayKey } from '@/lib/dates';
+import { CUSTOM_RECIPES } from '../data/custom-recipes.ts';
+import { INGREDIENTS_BY_ID, INITIAL_PANTRY } from '../data/ingredients.ts';
+import { eligibleAchievementIds } from '../lib/achievements.ts';
+import { addDays, currentStreak, dayKey } from '../lib/dates.ts';
 import type { AppState, Ingredient, PantryItem, PantryUpdate, Preferences } from '@/types';
 
 export type LogMealInput = {
@@ -163,12 +163,11 @@ export function restoreIngredient(prev: AppState, item: PantryItem): AppState {
   return awardAchievements(prev, { ...prev, pantry: [...prev.pantry, item] });
 }
 
-export function recordMeal(prev: AppState, input: LogMealInput, now = new Date()): AppState {
+export function recordMeal(prev: AppState, input: LogMealInput, now = new Date(), today = dayKey(now)): AppState {
   if (!input.recipeId) return prev;
 
   const recipeId = input.recipeId;
   const recipeName = input.recipeName?.trim() || recipeId.replace(/-/g, ' ');
-  const today = dayKey(now);
   const isNewDay = !prev.cookedDays.includes(today);
 
   const pantry = prev.pantry.flatMap((item) => {
@@ -179,7 +178,8 @@ export function recordMeal(prev: AppState, input: LogMealInput, now = new Date()
   });
 
   const cookedDays = isNewDay ? [...prev.cookedDays, today] : prev.cookedDays;
-  const streak = currentStreak(cookedDays, now);
+  const [year, month, day] = today.split('-').map(Number);
+  const streak = currentStreak(cookedDays, new Date(year, month - 1, day, 12));
   const mealsCooked = prev.mealsCooked + 1;
   const ratingsCount = prev.ratingsCount + Number(input.rating > 0);
   const avgRating = input.rating > 0

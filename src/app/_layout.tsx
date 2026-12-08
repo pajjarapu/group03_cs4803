@@ -60,9 +60,9 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <AppProvider>
-        <RecipeCatalogProvider>
-          <ToastProvider>
+      <ToastProvider>
+        <AppProvider>
+          <RecipeCatalogProvider>
             <StatusBar style={isDark ? 'light' : 'dark'} />
             <Stack
               screenOptions={{
@@ -76,9 +76,9 @@ export default function RootLayout() {
               <Stack.Screen name="cook/[id]" />
             </Stack>
             <AppOverlays />
-          </ToastProvider>
-        </RecipeCatalogProvider>
-      </AppProvider>
+          </RecipeCatalogProvider>
+        </AppProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

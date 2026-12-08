@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -17,7 +17,7 @@ export default function CookScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const router = useRouter();
-  const { ready, openLogMeal } = useApp();
+  const { ready, state, account, openLogMeal } = useApp();
   const { recipe, failed, retry, catalogStatus, catalogError } = useRecipe(id);
 
   const goBack = () => {
@@ -27,6 +27,8 @@ export default function CookScreen() {
     }
     router.replace({ pathname: '/recipe/[id]', params: { id: id ?? '' } });
   };
+
+  if (ready && !account && !state.demo) return <Redirect href="/" />;
 
   if (!recipe) {
     return (

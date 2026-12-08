@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const { resolve } = require('node:path');
+const { dirname, relative, resolve } = require('node:path');
 const { test } = require('node:test');
 const { compileFunction } = require('node:vm');
 const ts = require('typescript');
@@ -17,6 +17,9 @@ function loadSource(path) {
   });
   const module = { exports: {} };
   const importSource = (specifier) => {
+    if (specifier.startsWith('.')) {
+      return loadSource(relative(resolve(__dirname, '../src'), resolve(dirname(filename), specifier)).replace(/\.ts$/, ''));
+    }
     if (!specifier.startsWith('@/')) throw new Error('Unsupported source import: ' + specifier);
     return loadSource(specifier.slice(2));
   };
