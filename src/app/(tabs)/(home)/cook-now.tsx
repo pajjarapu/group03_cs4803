@@ -1,14 +1,23 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { HeaderIconButton } from '@/components/app-header';
 import { AppText } from '@/components/app-text';
-import { BackButton, OutlineButton, TextLink } from '@/components/button';
-import { Chip, ChipRow } from '@/components/chip';
+import { OutlineButton } from '@/components/button';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
+import { RecipeFilterSheet } from '@/components/recipe-filter-sheet';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
-import { RECIPE_SORTS, isOnePan, kitchenMatches, sortKitchenMatches, timeLimit, type RecipeSort } from '@/lib/kitchen';
+import {
+  defaultRecipeFilters,
+  hasCustomRecipeFilters,
+  isOnePan,
+  kitchenMatches,
+  sortKitchenMatches,
+  timeLimit,
+  type RecipeFilters,
+} from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
 import { Radius } from '@/theme/tokens';
@@ -17,16 +26,42 @@ import { useTheme } from '@/theme/use-theme';
 export default function CookNowScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { state } = useApp();
-  const { recipes, status, refresh } = useRecipeCatalog();
-  const [anyTime, setAnyTime] = useState(false);
-  const [onePan, setOnePan] = useState(false);
-  const [sort, setSort] = useState<RecipeSort>('Best match');
-  const matches = sortKitchenMatches(
-    kitchenMatches(state, recipes).filter(({ recipe }) =>
-      (anyTime || recipe.minutes <= timeLimit(state.prefs.time)) && (!onePan || isOnePan(recipe))),
-    sort,
+  const { state, ready } = useApp();
+  const { recipes, status } = useRecipeCatalog();
+  const [filters, setFilters] = useState<RecipeFilters>(() => defaultRecipeFilters(state.prefs));
+  const [showFilters, setShowFilters] = useState(false);
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (!ready || initialized.current) return;
+    initialized.current = true;
+    setFilters(defaultRecipeFilters(state.prefs));
+  }, [ready, state.prefs]);
+
+  const customFilters = hasCustomRecipeFilters(filters, state.prefs);
+  const lowIds = new Set(
+    state.pantry.filter((item) => item.status === 'low').map((item) => item.id),
   );
+
+  const matches = sortKitchenMatches(
+    kitchenMatches(state, recipes, {
+      dietary: filters.dietary,
+      equipment: filters.equipment,
+    }).filter(({ recipe, match }) => {
+      if (recipe.minutes > timeLimit(filters.time)) return false;
+      if (filters.difficulty !== 'Any' && recipe.difficulty !== filters.difficulty) return false;
+      if (filters.onePan && !isOnePan(recipe)) return false;
+      if (filters.readiness === 'Ready' && (match.missing.length || match.low.length)) return false;
+      if (filters.readiness === 'Have everything' && match.missing.length) return false;
+      if (filters.useLowIngredients && !recipe.ingredients.some(({ id }) => lowIds.has(id))) {
+        return false;
+      }
+      if (filters.newToMe && state.triedRecipeIds.includes(recipe.id)) return false;
+      return true;
+    }),
+    'Best match',
+  );
+
   const groups = [
     { title: 'Ready to cook', items: matches.filter(({ match }) => !match.missing.length && !match.low.length) },
     { title: 'Check your pantry', items: matches.filter(({ match }) => !match.missing.length && match.low.length) },
@@ -34,30 +69,24 @@ export default function CookNowScreen() {
     { title: 'More recipes', items: matches.filter(({ match }) => match.missing.length > 2) },
   ];
 
+  const resetFilters = () => setFilters(defaultRecipeFilters(state.prefs));
+
   return (
-    <Page scroll topPadding={22}>
-      <BackButton accessibilityLabel="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
-      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
+    <Page
+      scroll
+      title="Recipes"
+      onBack={() => router.canGoBack() ? router.back() : router.replace('/home')}
+      backLabel="Back to kitchen"
+      headerRight={
+        <HeaderIconButton
+          icon="options-outline"
+          label="Filter recipes"
+          onPress={() => setShowFilters(true)}
+          badge={customFilters}
+        />
+      }>
       <RecipeSourceNotice />
-      <View style={{ marginTop: 16 }}>
-        <ChipRow>
-          <Chip label={`Within my time (${state.prefs.time})`} selected={!anyTime} onPress={() => setAnyTime(false)} />
-          <Chip label="Any time" selected={anyTime} onPress={() => setAnyTime(true)} />
-          <Chip label="One pan" selected={onePan} onPress={() => setOnePan(!onePan)} />
-        </ChipRow>
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 14 }}>
-        <TextLink label="Edit cooking preferences" onPress={() => router.push('/onboarding?edit=1')} />
-        <TextLink label="Shuffle recipes" onPress={refresh} />
-      </View>
-      <View style={{ marginTop: 16, gap: 8 }}>
-        <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
-        <ChipRow>
-          {RECIPE_SORTS.map((option) => (
-            <Chip key={option} label={option} selected={sort === option} onPress={() => setSort(option)} />
-          ))}
-        </ChipRow>
-      </View>
+
       {groups.map(({ title, items }, index) => (items.length > 0 || index === 0) && (
         <View key={title} style={{ marginTop: 24, gap: 10 }}>
           <AppText accessibilityRole="header" variant="heading">{title}</AppText>
@@ -70,9 +99,14 @@ export default function CookNowScreen() {
                     ? 'Recipes are unavailable until TheMealDB can be reached.'
                     : matches.length
                       ? 'No full matches yet. See what each recipe needs below.'
-                      : 'No recipes fit these filters. Try any time or update your cooking preferences.'}
+                      : 'No recipes fit these filters. Adjust them to see more.'}
               </AppText>
-              {matches.length > 0 && <OutlineButton label="Update pantry" onPress={() => router.navigate('/pantry')} />}
+              {status === 'ready' && matches.length === 0 && (
+                <OutlineButton label="Adjust filters" onPress={() => setShowFilters(true)} />
+              )}
+              {matches.length > 0 && (
+                <OutlineButton label="Update pantry" onPress={() => router.navigate('/pantry')} />
+              )}
             </View>
           )}
           {items.map(({ recipe, match }) => (
@@ -82,6 +116,14 @@ export default function CookNowScreen() {
           ))}
         </View>
       ))}
+
+      <RecipeFilterSheet
+        visible={showFilters}
+        filters={filters}
+        onChange={setFilters}
+        onReset={resetFilters}
+        onClose={() => setShowFilters(false)}
+      />
     </Page>
   );
 }

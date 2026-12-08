@@ -33,6 +33,8 @@ export default function RecipeScreen() {
         status={catalogStatus}
         error={catalogError}
         onRetry={retry}
+        onBack={goBack}
+        backLabel="Back to recipes"
       />
     );
   }
@@ -42,7 +44,11 @@ export default function RecipeScreen() {
   const panel = { backgroundColor: colors.surface, borderColor: colors.line };
 
   return (
-    <Page scroll topPadding={22} contentStyle={{ maxWidth: 1040 }}
+    <Page
+      scroll
+      onBack={goBack}
+      backLabel="Back to recipes"
+      contentStyle={{ maxWidth: 1040 }}
       footer={
         <PrimaryButton
           label="I’m ready"
@@ -50,7 +56,6 @@ export default function RecipeScreen() {
           onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
       }>
-      <TextLink label="Back to recipes" onPress={goBack} style={{ alignSelf: 'flex-start', marginBottom: 15 }} />
       <View style={[styles.hero, { backgroundColor: colors.warm }]}>
         <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
         <View style={{ flex: 1, gap: 7 }}>

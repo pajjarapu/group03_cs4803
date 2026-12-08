@@ -11,14 +11,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaxContentWidth } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+import { AppHeader } from './app-header';
+
 type PageProps = {
   children: ReactNode;
   scroll?: boolean;
   footer?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
-  /** Extra top padding under the status bar. */
+  /** Space between the header and the start of the page content. */
   topPadding?: number;
   noHorizontalPadding?: boolean;
+  title?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  headerRight?: ReactNode;
+  wordmark?: boolean;
 };
 
 export function Page({
@@ -26,8 +33,13 @@ export function Page({
   scroll = false,
   footer,
   contentStyle,
-  topPadding = 12,
+  topPadding = 20,
   noHorizontalPadding = false,
+  title,
+  onBack,
+  backLabel,
+  headerRight,
+  wordmark,
 }: PageProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -38,14 +50,27 @@ export function Page({
     alignSelf: 'center',
   };
 
+  const contentMaxWidth = StyleSheet.flatten(contentStyle)?.maxWidth;
+  const headerMaxWidth = typeof contentMaxWidth === 'number'
+    ? contentMaxWidth
+    : MaxContentWidth;
+
   const padding: ViewStyle = {
     paddingHorizontal: noHorizontalPadding ? 0 : 24,
-    paddingTop: insets.top + topPadding,
+    paddingTop: topPadding,
     paddingBottom: 28,
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <AppHeader
+        title={title}
+        onBack={onBack}
+        backLabel={backLabel}
+        right={headerRight}
+        wordmark={wordmark}
+        maxWidth={headerMaxWidth}
+      />
       {scroll ? (
         <ScrollView
           contentContainerStyle={[padding, contentWidth, contentStyle]}

@@ -10,14 +10,18 @@ type ChipProps = {
   label: string;
   selected?: boolean;
   onPress?: () => void;
+  /** Show a close icon on selected chips to signal that tapping clears them. */
+  dismissible?: boolean;
 };
 
-export function Chip({ label, selected = false, onPress }: ChipProps) {
+export function Chip({ label, selected = false, onPress, dismissible = false }: ChipProps) {
   const { colors } = useTheme();
+  const showClose = selected && dismissible;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={showClose ? `${label}, selected. Tap to clear filter` : label}
       accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={4}
@@ -29,7 +33,13 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
-      {selected && <Ionicons name="checkmark" size={15} color={colors.primary} />}
+      {selected && (
+        <Ionicons
+          name={showClose ? 'close' : 'checkmark'}
+          size={15}
+          color={colors.primary}
+        />
+      )}
       <AppText
         style={{
           fontFamily: selected ? Fonts.semibold : Fonts.medium,

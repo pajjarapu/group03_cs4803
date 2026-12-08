@@ -10,7 +10,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#1F5A3D" />
-        <meta name="description" content="Find recipes for what you have and make cooking a daily win." />
+        <meta name="description" content="Find recipes with the ingredients you already have, and keep track of what you cook." />
         <title>Stoveside | Your kitchen</title>
         <link rel="icon" href="/stoveside.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" />

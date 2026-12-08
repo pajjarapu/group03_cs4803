@@ -29,8 +29,7 @@ export default function ProgressScreen() {
   const history = showHistory ? state.history : state.history.slice(0, 2);
 
   return (
-    <Page scroll topPadding={22}>
-      <AppText accessibilityRole="header" variant="display">Your cooking wins</AppText>
+    <Page scroll title="Progress">
 
       <View style={[styles.hero, { backgroundColor: Brand.yolk }]}>
         <View style={styles.heroTop}>
@@ -221,7 +220,6 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
 
 const styles = StyleSheet.create({
   hero: {
-    marginTop: 16,
     borderRadius: 20,
     padding: 20,
     gap: 20,
