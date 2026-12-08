@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -48,10 +49,21 @@ export default function CookScreen() {
       backLabel="Back to ingredients"
       contentStyle={{ maxWidth: 840 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
-      <AppText accessibilityRole="header" variant="display">{recipe.name}</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 8 }}>
-        Cooking mode · {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
-      </AppText>
+      {recipe.imageUrl && (
+        <Image
+          source={{ uri: recipe.imageUrl }}
+          style={[styles.recipeImage, { backgroundColor: colors.surfaceAlt }]}
+          contentFit="cover"
+          transition={180}
+          accessibilityLabel={`${recipe.name} photo`}
+        />
+      )}
+      <View style={{ marginTop: recipe.imageUrl ? 16 : 0, gap: 8 }}>
+        <AppText accessibilityRole="header" variant="display">{recipe.name}</AppText>
+        <AppText color={colors.sub}>
+          Cooking mode · {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
+        </AppText>
+      </View>
 
       <View style={styles.timeline}>
         {recipe.steps.map((step, index) => {
@@ -113,6 +125,11 @@ export default function CookScreen() {
 }
 
 const styles = StyleSheet.create({
+  recipeImage: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: Radius.xl,
+  },
   timeline: {
     marginTop: 20,
   },
