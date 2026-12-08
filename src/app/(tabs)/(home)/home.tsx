@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Wordmark } from '@/components/brand';
@@ -36,20 +36,14 @@ export default function HomeScreen() {
   );
   const ready = matches.filter(({ match }) => match.missing.length === 0 && match.low.length === 0);
   const pick = state.pantry.length > 0 ? ready[0] ?? matches[0] : undefined;
-  const lowCount = state.pantry.filter((item) => item.status === 'low').length;
   const lowNames = state.pantry.filter((item) => item.status === 'low').slice(0, 3).map((item) => item.name);
-  const pantrySummary = state.pantry.length === 0 ? null : [
-    `${state.pantry.length} ingredient${state.pantry.length === 1 ? '' : 's'}`,
-    lowCount ? `${lowCount} running low` : null,
-    ready.length ? `${ready.length} ready to cook` : null,
-  ].filter(Boolean).join(' · ');
   const almostThere = matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2);
   const almostThereLabel = almostThere.length === 0
     ? ''
     : `${almostThere.length} ${almostThere.length === 1 ? 'recipe needs' : 'recipes need'} 1–2 more ingredients.`;
   const recentCooks = state.history
     .filter((entry, index, list) => list.findIndex((item) => item.recipeId === entry.recipeId) === index)
-    .slice(0, 3);
+    .slice(0, 8);
   const openRecipe = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
 
   return (
@@ -67,9 +61,6 @@ export default function HomeScreen() {
             style={wide ? styles.wideTitle : styles.title}>
             What’s cooking tonight?
           </AppText>
-          {pantrySummary && (
-            <AppText variant="meta" color={colors.sub}>{pantrySummary}</AppText>
-          )}
           {pick ? (
             <Pressable
               accessibilityRole="button"
@@ -167,7 +158,10 @@ export default function HomeScreen() {
           {recentCooks.length > 0 && (
             <View style={{ gap: 10, marginTop: 4 }}>
               <AppText accessibilityRole="header" variant="section">Cook again</AppText>
-              <View style={styles.cookAgainRow}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.cookAgainRow}>
                 {recentCooks.map((entry) => (
                   <Pressable
                     key={entry.id}
@@ -186,7 +180,7 @@ export default function HomeScreen() {
                     <AppText variant="small" align="center" numberOfLines={2}>{entry.name}</AppText>
                   </Pressable>
                 ))}
-              </View>
+              </ScrollView>
             </View>
           )}
         </View>
@@ -228,8 +222,8 @@ const styles = StyleSheet.create({
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
   nudge: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: Radius.xl, borderWidth: 1, padding: 14 },
   nudgeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cookAgainRow: { flexDirection: 'row', gap: 10 },
-  cookAgainCard: { flex: 1, minWidth: 0, alignItems: 'center', gap: 7, padding: 10, borderRadius: Radius.lg, borderWidth: 1 },
+  cookAgainRow: { gap: 10, paddingRight: 4 },
+  cookAgainCard: { width: 150, alignItems: 'center', gap: 7, padding: 10, borderRadius: Radius.lg, borderWidth: 1 },
   cookAgainPhoto: { width: 52, height: 52, borderRadius: 10 },
   sidebar: { gap: 12 },
   panel: { borderRadius: Radius.xxl, borderWidth: 1, padding: 16, gap: 12 },
