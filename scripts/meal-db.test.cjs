@@ -106,3 +106,20 @@ test('cook time estimation falls back to a sensible default', () => {
   assert.equal(estimateMinutes('', 4, 3), 25);
   assert.equal(estimateMinutes('Bake for 1 hour.', 4, 3), 70);
 });
+
+test('shipped custom recipes point at real pantry ingredients', () => {
+  const { CUSTOM_RECIPES } = loadSource('data/custom-recipes');
+  const { INGREDIENTS_BY_ID } = loadSource('data/ingredients');
+
+  for (const recipe of CUSTOM_RECIPES) {
+    assert.ok(recipe.id && recipe.name, 'custom recipe needs an id and name');
+    assert.ok(recipe.sourceUrl?.startsWith('https://'), 'custom recipe needs a source URL');
+    assert.ok(recipe.steps.length > 0, 'custom recipe needs steps');
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(
+        INGREDIENTS_BY_ID[ingredient.id],
+        `custom recipe ingredient ${ingredient.id} must exist in the pantry catalog`,
+      );
+    }
+  }
+});

@@ -1,3 +1,4 @@
+import { CUSTOM_RECIPES } from '@/data/custom-recipes';
 import { INGREDIENTS_BY_ID, INITIAL_PANTRY } from '@/data/ingredients';
 import { eligibleAchievementIds } from '@/lib/achievements';
 import { addDays, currentStreak, dayKey } from '@/lib/dates';
@@ -23,16 +24,44 @@ const DEFAULT_PREFERENCES: Preferences = {
   goals: [],
 };
 
+/**
+ * The demo kitchen has a full starter pantry plus every ingredient needed for
+ * the shipped custom recipes, so those recipes can be cooked end to end.
+ */
+function demoPantry(): PantryItem[] {
+  const pantry = INITIAL_PANTRY.map((item) =>
+    item.id === 'eggs' ? { ...item, status: 'have' as const } : item,
+  );
+  const stocked = new Set(pantry.map((item) => item.id));
+
+  const extras: PantryItem[] = [{ ...INGREDIENTS_BY_ID.tomato, status: 'have' }];
+  for (const recipe of CUSTOM_RECIPES) {
+    for (const ingredient of recipe.ingredients) {
+      const known = INGREDIENTS_BY_ID[ingredient.id];
+      extras.push({
+        id: ingredient.id,
+        name: known?.name ?? ingredient.name ?? ingredient.id.replace(/-/g, ' '),
+        category: known?.category ?? ingredient.category ?? 'Pantry',
+        status: 'have',
+      });
+    }
+  }
+
+  for (const item of extras) {
+    if (stocked.has(item.id)) continue;
+    stocked.add(item.id);
+    pantry.push(item);
+  }
+  return pantry;
+}
+
 export function createInitialState(demo = false, now = new Date()): AppState {
   const cookedDays = demo ? [1, 2, 3, 4, 5, 6].map((offset) => dayKey(addDays(now, -offset))) : [];
 
   const state: AppState = {
     started: demo,
     demo,
-    pantry: demo ? [
-      ...INITIAL_PANTRY.map((item) => item.id === 'eggs' ? { ...item, status: 'have' as const } : item),
-      { ...INGREDIENTS_BY_ID.tomato, status: 'have' },
-    ] : [],
+    pantry: demo ? demoPantry() : [],
     prefs: { ...DEFAULT_PREFERENCES },
     cookedDays,
     bestStreak: cookedDays.length,

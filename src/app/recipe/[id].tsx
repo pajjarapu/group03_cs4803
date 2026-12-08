@@ -59,6 +59,7 @@ export default function RecipeScreen() {
             <Badge label={`${recipe.minutes} min`} />
             <Badge label={recipe.difficulty} />
             <Badge label={recipe.panLabel} />
+            {recipe.servings && <Badge label={recipe.servings} />}
             {recipe.category && <Badge label={recipe.category} />}
             {recipe.area && <Badge label={recipe.area} />}
             {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
@@ -66,6 +67,10 @@ export default function RecipeScreen() {
           <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
         </View>
       </View>
+
+      {recipe.description && (
+        <AppText color={colors.sub} style={{ marginTop: 14 }}>{recipe.description}</AppText>
+      )}
 
       <View style={{ marginTop: 16, gap: 7 }}>
         <AppText variant="eyebrow" color={colors.primary}>Equipment required</AppText>

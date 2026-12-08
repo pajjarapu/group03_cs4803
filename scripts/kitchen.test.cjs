@@ -28,6 +28,7 @@ function loadSource(path) {
 const { kitchenMatches } = loadSource('lib/kitchen');
 const { addDays, currentStreak } = loadSource('lib/dates');
 const { INGREDIENTS } = loadSource('data/ingredients');
+const { CUSTOM_RECIPES } = loadSource('data/custom-recipes');
 const { addIngredients, createInitialState, recordMeal, restoreKitchen, serializeKitchen } =
   loadSource('store/kitchen-state');
 
@@ -196,6 +197,18 @@ test('recipe-count and streak milestones announce on the qualifying cook', () =>
   assert.equal(milestones.get('7-day'), 7);
   assert.equal(milestones.get('10-recipes'), 10);
   assert.deepEqual(kitchen.celebration, ['30-day']);
+});
+
+test('the demo kitchen is stocked for every custom recipe', () => {
+  const demo = createInitialState(true, new Date(2026, 10, 29, 12));
+
+  for (const recipe of CUSTOM_RECIPES) {
+    for (const ingredient of recipe.ingredients) {
+      const item = demo.pantry.find((entry) => entry.id === ingredient.id);
+      assert.ok(item, `${recipe.name} needs ${ingredient.id} in the demo pantry`);
+      assert.equal(item.status, 'have');
+    }
+  }
 });
 
 test('upgrading a saved kitchen keeps existing achievements without a popup', () => {
