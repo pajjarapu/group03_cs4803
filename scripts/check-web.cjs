@@ -14,7 +14,7 @@ const screens = [
   ['/onboarding', [/Kitchen setup/, /Microwave/, /Cooking skill/, /Your goals/]],
   ['/pantry', [/Pantry/, /Eggs/]],
   ['/home', [/cooking tonight/, /Find more recipes/]],
-  ['/cook-now', [/Recipes/, /Ready to cook/, /Fewest tools/, /Fewest ingredients/]],
+  ['/cook-now', [/Recipes/, /Ready to cook/]],
   ['/recipe/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/cook/52772', [/Loading recipe/, /TheMealDB/], { id: '52772' }],
   ['/progress', [/Progress/, /Achievements/, /10 Recipes/]],

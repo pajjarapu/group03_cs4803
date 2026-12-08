@@ -5,13 +5,11 @@ import { View } from 'react-native';
 import { HeaderIconButton } from '@/components/app-header';
 import { AppText } from '@/components/app-text';
 import { OutlineButton } from '@/components/button';
-import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
 import { RecipeFilterSheet } from '@/components/recipe-filter-sheet';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
 import {
-  RECIPE_SORTS,
   defaultRecipeFilters,
   hasCustomRecipeFilters,
   isOnePan,
@@ -19,7 +17,6 @@ import {
   sortKitchenMatches,
   timeLimit,
   type RecipeFilters,
-  type RecipeSort,
 } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
 import { useRecipeCatalog } from '@/store/recipe-catalog';
@@ -33,7 +30,6 @@ export default function CookNowScreen() {
   const { recipes, status } = useRecipeCatalog();
   const [filters, setFilters] = useState<RecipeFilters>(() => defaultRecipeFilters(state.prefs));
   const [showFilters, setShowFilters] = useState(false);
-  const [sort, setSort] = useState<RecipeSort>('Best match');
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -63,7 +59,7 @@ export default function CookNowScreen() {
       if (filters.newToMe && state.triedRecipeIds.includes(recipe.id)) return false;
       return true;
     }),
-    sort,
+    'Best match',
   );
 
   const groups = [
@@ -90,19 +86,6 @@ export default function CookNowScreen() {
         />
       }>
       <RecipeSourceNotice />
-
-      {!customFilters && (
-        <AppText variant="meta" color={colors.sub}>Using your kitchen preferences</AppText>
-      )}
-
-      <View style={{ marginTop: 16, gap: 8 }}>
-        <AppText variant="label" color={colors.sub}>Sort recipes</AppText>
-        <ChipRow>
-          {RECIPE_SORTS.map((option) => (
-            <Chip key={option} label={option} selected={sort === option} onPress={() => setSort(option)} />
-          ))}
-        </ChipRow>
-      </View>
 
       {groups.map(({ title, items }, index) => (items.length > 0 || index === 0) && (
         <View key={title} style={{ marginTop: 24, gap: 10 }}>
