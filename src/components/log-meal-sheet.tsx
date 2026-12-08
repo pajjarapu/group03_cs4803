@@ -201,7 +201,7 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
             style={{ flexShrink: 1 }}
             contentContainerStyle={{ paddingBottom: 8 }}
             keyboardShouldPersistTaps="handled">
-            <AppText variant="subheading">Log this meal</AppText>
+            <AppText variant="subheading">Nice work, chef!</AppText>
 
             <AppText variant="item" weight="semibold" style={styles.sectionTitle}>
               Pantry update
@@ -312,8 +312,8 @@ function LogMealContent({ recipe, onClosed }: { recipe: Recipe; onClosed: () => 
           </ScrollView>
 
           <View style={{ paddingTop: 16, gap: 12 }}>
-            <PrimaryButton label="Log meal" onPress={() => submit()} />
-            <TextLink label="Log without feedback" onPress={() => submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
+            <PrimaryButton label="Log Meal" onPress={() => submit()} />
+            <TextLink label="Skip feedback & log" onPress={() => submit(true)} style={{ alignSelf: 'center', paddingVertical: 4 }} />
           </View>
         </Animated.View>
       </View>

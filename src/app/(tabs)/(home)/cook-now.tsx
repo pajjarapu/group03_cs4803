@@ -29,9 +29,9 @@ export default function CookNowScreen() {
   );
   const groups = [
     { title: 'Ready to cook', items: matches.filter(({ match }) => !match.missing.length && !match.low.length) },
-    { title: 'Running low', items: matches.filter(({ match }) => !match.missing.length && match.low.length) },
-    { title: 'Needs 1–2 ingredients', items: matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2) },
-    { title: 'Needs 3+ ingredients', items: matches.filter(({ match }) => match.missing.length > 2) },
+    { title: 'Check your pantry', items: matches.filter(({ match }) => !match.missing.length && match.low.length) },
+    { title: 'Almost there', items: matches.filter(({ match }) => match.missing.length > 0 && match.missing.length <= 2) },
+    { title: 'More recipes', items: matches.filter(({ match }) => match.missing.length > 2) },
   ];
 
   return (
