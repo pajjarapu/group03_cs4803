@@ -3,9 +3,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BackButton, PrimaryButton, TextLink } from '@/components/button';
+import { PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { RecipeLoadState } from '@/components/recipe-load-state';
+import { ScreenHeader } from '@/components/screen-header';
 import { StepTimer } from '@/components/step-timer';
 import { useRecipe } from '@/hooks/use-recipe';
 import { extractStepTimers } from '@/lib/step-timers';
@@ -42,11 +43,9 @@ export default function CookScreen() {
   return (
     <Page scroll topPadding={22} contentStyle={{ maxWidth: 840 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
-      <BackButton accessibilityLabel="Back to ingredients" onPress={goBack} />
-      <AppText variant="eyebrow" color={colors.primary} style={{ marginTop: 15 }}>Cooking mode</AppText>
-      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 6 }}>{recipe.name}</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 6 }}>
-        {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
+      <ScreenHeader title={recipe.name} onBack={goBack} backLabel="Back to ingredients" />
+      <AppText color={colors.sub} style={{ marginTop: 8 }}>
+        Cooking mode · {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
       </AppText>
 
       <View style={styles.timeline}>

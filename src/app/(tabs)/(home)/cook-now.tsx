@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BackButton, OutlineButton, TextLink } from '@/components/button';
+import { OutlineButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { RecipeCard } from '@/components/recipe-card';
+import { ScreenHeader } from '@/components/screen-header';
 import { RecipeSourceNotice } from '@/components/recipe-source-notice';
 import { RECIPE_SORTS, isOnePan, kitchenMatches, sortKitchenMatches, timeLimit, type RecipeSort } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
@@ -36,8 +37,11 @@ export default function CookNowScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <BackButton accessibilityLabel="Back to kitchen" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
-      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 15 }}>Find a recipe</AppText>
+      <ScreenHeader
+        title="Find a recipe"
+        onBack={() => router.canGoBack() ? router.back() : router.replace('/home')}
+        backLabel="Back to kitchen"
+      />
       <RecipeSourceNotice />
       <View style={{ marginTop: 16 }}>
         <ChipRow>

@@ -7,6 +7,7 @@ import { AppText } from '@/components/app-text';
 import { PillButton, PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
+import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { useToast } from '@/components/toast';
@@ -110,10 +111,10 @@ export default function PantryScreen() {
 
   return (
     <Page scroll topPadding={22}>
-      <View style={styles.header}>
-        <AppText accessibilityRole="header" variant="display">Pantry</AppText>
-        <PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />
-      </View>
+      <ScreenHeader
+        title="Pantry"
+        right={<PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />}
+      />
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>
         {countLabel}
       </AppText>
@@ -342,12 +343,6 @@ function PantryRow({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
   dropdown: {
     marginTop: 8,
     borderWidth: 1,

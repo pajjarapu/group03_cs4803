@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Wordmark } from '@/components/brand';
-import { BackButton, PrimaryButton, TextLink } from '@/components/button';
+import { PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
+import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { DIETARY, EQUIPMENT } from '@/lib/kitchen';
 import { useApp } from '@/store/app-store';
@@ -48,14 +48,13 @@ export default function OnboardingScreen() {
 
   return (
     <Page scroll topPadding={22} footer={<PrimaryButton label={edit ? 'Save preferences' : 'Continue to pantry'} disabled={!ready} onPress={finish} />}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 15 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <BackButton onPress={goBack} />
-          <Wordmark />
-        </View>
-        {!edit && ready && <TextLink label="Skip" onPress={goToPantry} />}
-      </View>
-      <AppText accessibilityRole="header" variant="display">{edit ? 'Cooking preferences' : 'Set up your kitchen'}</AppText>
+      <ScreenHeader
+        title={edit ? 'Cooking preferences' : 'Set up your kitchen'}
+        onBack={goBack}
+        right={!edit && ready
+          ? <TextLink label="Skip" onPress={goToPantry} style={{ marginTop: 11 }} />
+          : undefined}
+      />
       <View style={{ gap: 22, marginTop: 16, borderRadius: Radius.xxl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 20 }}>
         <View style={{ gap: 9 }}>
           <AppText variant="section">How much time do you usually have?</AppText>

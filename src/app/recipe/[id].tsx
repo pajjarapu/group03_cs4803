@@ -50,21 +50,23 @@ export default function RecipeScreen() {
           onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
       }>
-      <BackButton accessibilityLabel="Back to recipes" onPress={goBack} style={{ marginBottom: 15 }} />
-      <View style={[styles.hero, { backgroundColor: colors.warm }]}>
-        <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
-        <View style={{ flex: 1, gap: 7 }}>
-          <AppText accessibilityRole="header" variant={wide ? 'display' : 'heading'}>{recipe.name}</AppText>
-          <View style={styles.inline}>
-            <Badge label={`${recipe.minutes} min`} />
-            <Badge label={recipe.difficulty} />
-            <Badge label={recipe.panLabel} />
-            {recipe.servings && <Badge label={recipe.servings} />}
-            {recipe.category && <Badge label={recipe.category} />}
-            {recipe.area && <Badge label={recipe.area} />}
-            {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
+      <View style={styles.headerRow}>
+        <BackButton accessibilityLabel="Back to recipes" onPress={goBack} style={styles.back} />
+        <View style={[styles.hero, { backgroundColor: colors.warm }]}>
+          <DishArt recipeId={recipe.id} imageUrl={recipe.imageUrl} size={wide ? 138 : 77} />
+          <View style={{ flex: 1, gap: 7 }}>
+            <AppText accessibilityRole="header" variant={wide ? 'display' : 'heading'}>{recipe.name}</AppText>
+            <View style={styles.inline}>
+              <Badge label={`${recipe.minutes} min`} />
+              <Badge label={recipe.difficulty} />
+              <Badge label={recipe.panLabel} />
+              {recipe.servings && <Badge label={recipe.servings} />}
+              {recipe.category && <Badge label={recipe.category} />}
+              {recipe.area && <Badge label={recipe.area} />}
+              {recipe.ratingCount > 0 && <Badge label={`★ ${recipe.rating.toFixed(1)} (${recipe.ratingCount})`} />}
+            </View>
+            <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
           </View>
-          <AppText variant="meta" color={colors.sub}>{recipe.cleanupNote}</AppText>
         </View>
       </View>
 
@@ -129,7 +131,9 @@ export default function RecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 14, borderRadius: Radius.xxl },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  back: { marginTop: -2 },
+  hero: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: 14, gap: 14, borderRadius: Radius.xxl },
   inline: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { borderWidth: 1, borderRadius: Radius.xxl, padding: 15, gap: 10 },
   panelHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
