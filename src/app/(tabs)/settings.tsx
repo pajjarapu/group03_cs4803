@@ -77,7 +77,7 @@ export default function SettingsScreen() {
           </>
         )}
       </View>
-      <TextLink label="Back to sign-up" onPress={() => router.replace('/')} style={{ alignSelf: 'center', marginTop: 20 }} />
+      <OutlineButton label="Log out" onPress={() => router.replace('/')} style={{ marginTop: 20 }} />
     </Page>
   );
 }
