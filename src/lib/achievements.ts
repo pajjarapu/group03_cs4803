@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
   {
     id: 'first-meal',
     name: 'First Meal',
-    description: 'You logged your first meal.',
+    description: 'Log your first meal.',
     icon: 'restaurant',
     target: 1,
     count: (state) => state.mealsCooked,
@@ -23,7 +23,7 @@ export const ACHIEVEMENTS = [
   {
     id: '7-day',
     name: '7-Day Streak',
-    description: 'You cooked 7 days in a row.',
+    description: 'Cook 7 days in a row.',
     icon: 'flame',
     target: 7,
     count: (state) => state.bestStreak,
@@ -31,7 +31,7 @@ export const ACHIEVEMENTS = [
   {
     id: 'one-pan',
     name: 'One-Pan Hero',
-    description: 'You cooked your first one-pan or one-pot meal.',
+    description: 'Cook a one-pan or one-pot meal.',
     icon: 'pizza',
     target: 1,
     count: (state) => Number(state.onePanTried),
@@ -39,7 +39,7 @@ export const ACHIEVEMENTS = [
   {
     id: 'pantry-pro',
     name: 'Pantry Pro',
-    description: 'You stocked your pantry with 20 ingredients.',
+    description: 'Stock your pantry with 20 ingredients.',
     icon: 'basket-outline',
     target: 20,
     count: (state) => state.pantry.length,
@@ -47,7 +47,7 @@ export const ACHIEVEMENTS = [
   {
     id: '5-recipes',
     name: '5 Recipes',
-    description: 'You cooked 5 different recipes.',
+    description: 'Cook 5 different recipes.',
     icon: 'bookmark',
     target: 5,
     count: (state) => state.recipesTried,
@@ -55,7 +55,7 @@ export const ACHIEVEMENTS = [
   {
     id: '30-day',
     name: '30-Day Streak',
-    description: 'You cooked 30 days in a row.',
+    description: 'Cook 30 days in a row.',
     icon: 'trophy',
     target: 30,
     count: (state) => state.bestStreak,
@@ -63,7 +63,7 @@ export const ACHIEVEMENTS = [
   {
     id: '10-recipes',
     name: '10 Recipes',
-    description: 'You cooked 10 different recipes.',
+    description: 'Cook 10 different recipes.',
     icon: 'book',
     target: 10,
     count: (state) => state.recipesTried,
