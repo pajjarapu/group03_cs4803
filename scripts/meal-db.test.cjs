@@ -31,6 +31,7 @@ const {
   parseSteps,
   resolveIngredient,
 } = loadSource('lib/meal-db');
+const { scaleIngredientAmount } = loadSource('lib/servings');
 
 const meal = {
   idMeal: '52772',
@@ -65,6 +66,7 @@ test('a MealDB meal maps into the app recipe shape', () => {
   assert.deepEqual(recipe.steps, ['Preheat oven to 350 F.', 'Bake for 35 minutes.']);
   assert.ok(recipe.tools.includes('Oven'));
   assert.equal(recipe.minutes, 45);
+  assert.equal(recipe.servingsCount, 4);
 
   assert.deepEqual(recipe.ingredients, [
     { id: 'soy-sauce', name: 'Soy sauce', category: 'Pantry', amount: '3/4 cup' },
@@ -99,6 +101,16 @@ test('recipe ingredients expand the pantry suggestion catalog', () => {
   const catalog = ingredientsFromRecipes([recipe]);
   assert.ok(catalog.some(({ id, name, category }) =>
     id === 'soy-sauce' && name === 'Soy sauce' && category === 'Pantry'));
+});
+
+test('ingredient amounts scale with serving changes', () => {
+  assert.equal(scaleIngredientAmount('24 crackers', 0.5), '12 crackers');
+  assert.equal(scaleIngredientAmount('6 Tbsp.', 1.5), '9 Tbsp.');
+  assert.equal(scaleIngredientAmount('3/4 cup', 2), '1 1/2 cup');
+  assert.equal(scaleIngredientAmount('1 1/2 cups', 2), '3 cups');
+  assert.equal(scaleIngredientAmount('1-2 cloves', 2), '2-4 cloves');
+  assert.equal(scaleIngredientAmount('1½ cups', 2), '3 cups');
+  assert.equal(scaleIngredientAmount('to taste', 2), 'to taste');
 });
 
 test('cook time estimation falls back to a sensible default', () => {

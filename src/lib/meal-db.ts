@@ -1,4 +1,5 @@
 import { INGREDIENTS, INGREDIENTS_BY_ID } from '@/data/ingredients';
+import { DEFAULT_RECIPE_SERVINGS } from '@/lib/servings';
 import type { Ingredient, PantryCategory, Recipe, RecipeIngredient } from '@/types';
 
 /**
@@ -114,6 +115,7 @@ export function mapMealToRecipe(meal: MealDbMeal): Recipe {
     difficulty: steps.length <= 6 && ingredients.length <= 10 ? 'Easy' : 'Medium',
     rating: 0,
     ratingCount: 0,
+    servingsCount: DEFAULT_RECIPE_SERVINGS,
     panLabel: panLabelForTools(tools),
     tools,
     cleanupNote: cleanupNoteForTools(tools),
