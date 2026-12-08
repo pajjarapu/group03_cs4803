@@ -14,6 +14,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'peas', name: 'Peas', category: 'Produce' },
   { id: 'ginger', name: 'Ginger', category: 'Produce' },
   { id: 'cilantro', name: 'Cilantro', category: 'Produce' },
+  { id: 'apples', name: 'Apples', category: 'Produce' },
 
   { id: 'butter', name: 'Butter', category: 'Dairy & Eggs' },
   { id: 'eggs', name: 'Eggs', category: 'Dairy & Eggs' },
@@ -41,6 +42,9 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'cumin', name: 'Cumin', category: 'Pantry' },
   { id: 'black-beans', name: 'Black beans', category: 'Pantry' },
   { id: 'tortillas', name: 'Tortillas', category: 'Pantry' },
+  { id: 'ritz-crackers', name: 'RITZ crackers', category: 'Pantry' },
+  { id: 'peanut-butter', name: 'Peanut butter', category: 'Pantry' },
+  { id: 'grape-jelly', name: 'Grape jelly', category: 'Pantry' },
   { id: 'salt', name: 'Salt', category: 'Pantry' },
   { id: 'black-pepper', name: 'Black pepper', category: 'Pantry' },
 ];

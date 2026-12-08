@@ -34,6 +34,10 @@ export type Recipe = {
   panLabel: string;
   tools: string[];
   cleanupNote: string;
+  /** Optional short summary shown on the recipe screen. */
+  description?: string;
+  /** Optional yield label, e.g. "8 servings". */
+  servings?: string;
   ingredients: RecipeIngredient[];
   steps: string[];
   /** Photo from TheMealDB. */

@@ -8,10 +8,19 @@ import {
   type ReactNode,
 } from 'react';
 
+import { CUSTOM_RECIPES, CUSTOM_RECIPES_BY_ID } from '@/data/custom-recipes';
 import { fetchMealCatalog, getCachedRecipe, lookupMeal } from '@/lib/meal-db';
 import type { Recipe } from '@/types';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
+
+function withCustomRecipes(recipes: Recipe[]): Recipe[] {
+  const apiIds = new Set(recipes.map((recipe) => recipe.id));
+  return [
+    ...CUSTOM_RECIPES.filter((recipe) => !apiIds.has(recipe.id)),
+    ...recipes,
+  ];
+}
 
 type RecipeCatalogValue = {
   recipes: Recipe[];
@@ -25,7 +34,7 @@ type RecipeCatalogValue = {
 const RecipeCatalogContext = createContext<RecipeCatalogValue | null>(null);
 
 export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [recipes, setRecipes] = useState<Recipe[]>(() => [...CUSTOM_RECIPES]);
   const [extras, setExtras] = useState<Record<string, Recipe>>({});
   const [status, setStatus] = useState<CatalogStatus>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +49,7 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
     fetchMealCatalog()
       .then((loaded) => {
         if (!active) return;
-        setRecipes(loaded);
+        setRecipes(withCustomRecipes(loaded));
         setStatus('ready');
       })
       .catch((reason: unknown) => {
@@ -76,6 +85,9 @@ export function RecipeCatalogProvider({ children }: { children: ReactNode }) {
   }, [recipes, extras]);
 
   const lookupRecipe = useCallback(async (id: string) => {
+    const custom = CUSTOM_RECIPES_BY_ID[id];
+    if (custom) return custom;
+
     const cached = getCachedRecipe(id);
     if (cached) {
       registerRecipe(cached);
