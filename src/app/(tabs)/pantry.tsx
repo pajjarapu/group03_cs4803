@@ -3,8 +3,9 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { HeaderIconButton } from '@/components/app-header';
 import { AppText } from '@/components/app-text';
-import { PillButton, PrimaryButton, TextLink } from '@/components/button';
+import { PrimaryButton, TextLink } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -109,11 +110,16 @@ export default function PantryScreen() {
   const countLabel = `${state.pantry.length} item${state.pantry.length === 1 ? '' : 's'} · ${lowCount} running low`;
 
   return (
-    <Page scroll>
-      <View style={styles.header}>
-        <AppText accessibilityRole="header" variant="display">Your pantry</AppText>
-        <PillButton label="+ Bulk add" onPress={() => openDropdown(true)} />
-      </View>
+    <Page
+      scroll
+      title="Pantry"
+      headerRight={
+        <HeaderIconButton
+          icon="add"
+          label="Bulk add ingredients"
+          onPress={() => openDropdown(true)}
+        />
+      }>
       <AppText variant="meta" color={colors.sub} style={{ marginTop: 2 }}>
         {countLabel}
       </AppText>
@@ -342,12 +348,6 @@ function PantryRow({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
   dropdown: {
     marginTop: 8,
     borderWidth: 1,

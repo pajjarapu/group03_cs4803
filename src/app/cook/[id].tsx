@@ -35,18 +35,22 @@ export default function CookScreen() {
         status={catalogStatus}
         error={catalogError}
         onRetry={retry}
+        onBack={goBack}
+        backLabel="Back to ingredients"
       />
     );
   }
 
   return (
-    <Page scroll topPadding={22} contentStyle={{ maxWidth: 840 }}
+    <Page
+      scroll
+      onBack={goBack}
+      backLabel="Back to ingredients"
+      contentStyle={{ maxWidth: 840 }}
       footer={<PrimaryButton label="Mark cooked" disabled={!ready} onPress={() => openLogMeal(recipe.id)} />}>
-      <TextLink label="Back to ingredients" onPress={goBack} style={{ alignSelf: 'flex-start' }} />
-      <AppText variant="eyebrow" color={colors.primary} style={{ marginTop: 18 }}>Cooking mode</AppText>
-      <AppText accessibilityRole="header" variant="display" style={{ marginTop: 6 }}>{recipe.name}</AppText>
-      <AppText color={colors.sub} style={{ marginTop: 6 }}>
-        {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
+      <AppText accessibilityRole="header" variant="display">{recipe.name}</AppText>
+      <AppText color={colors.sub} style={{ marginTop: 8 }}>
+        Cooking mode · {recipe.steps.length} steps · about {recipe.minutes} min · {recipe.panLabel}
       </AppText>
 
       <View style={styles.timeline}>

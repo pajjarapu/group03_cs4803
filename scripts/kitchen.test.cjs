@@ -25,7 +25,11 @@ function loadSource(path) {
   return module.exports;
 }
 
-const { kitchenMatches } = loadSource('lib/kitchen');
+const {
+  defaultRecipeFilters,
+  hasCustomRecipeFilters,
+  kitchenMatches,
+} = loadSource('lib/kitchen');
 const { addDays, currentStreak } = loadSource('lib/dates');
 const { INGREDIENTS } = loadSource('data/ingredients');
 const { CUSTOM_RECIPES } = loadSource('data/custom-recipes');
@@ -131,6 +135,98 @@ test('a new kitchen can find, cook, and save a meal using its pantry', () => {
   const nextMatch = kitchenMatches(reloaded, RECIPES).find(({ recipe }) => recipe.id === tomatoSkillet);
   assert.deepEqual(nextMatch.match.missing, ['Eggs']);
   assert.deepEqual(nextMatch.match.low, ['Spinach']);
+});
+
+test('recipe filters start from saved kitchen preferences', () => {
+  const prefs = {
+    dietary: ['Vegetarian'],
+    time: '15 min',
+    equipment: ['skillet'],
+    skill: 'Beginner',
+    goals: [],
+  };
+  const filters = defaultRecipeFilters(prefs);
+
+  assert.equal(filters.time, '15 min');
+  assert.deepEqual(filters.equipment, ['skillet']);
+  assert.deepEqual(filters.dietary, ['Vegetarian']);
+  assert.equal(filters.difficulty, 'Easy');
+  assert.equal(filters.readiness, 'Any');
+  assert.equal(hasCustomRecipeFilters(filters, prefs), false);
+  assert.equal(hasCustomRecipeFilters({ ...filters, onePan: true }, prefs), true);
+});
+
+test('recipe matching can override dietary and equipment preferences', () => {
+  const recipe = (id, tool, ingredient) => ({
+    id,
+    name: id,
+    minutes: 10,
+    difficulty: 'Easy',
+    rating: 0,
+    ratingCount: 0,
+    panLabel: '1 pan',
+    tools: ['Cutting board', tool],
+    cleanupNote: '',
+    ingredients: [{ id: ingredient, category: ingredient === 'chicken' ? 'Meat & Fish' : 'Produce', amount: '1' }],
+    steps: ['Cook it.'],
+  });
+  const recipes = [
+    recipe('veggie-skillet', 'Large skillet', 'spinach'),
+    recipe('meat-skillet', 'Large skillet', 'chicken'),
+    recipe('veggie-oven', 'Oven', 'spinach'),
+  ];
+  const state = {
+    ...createInitialState(),
+    prefs: {
+      dietary: ['Vegetarian'],
+      time: '30 min',
+      equipment: ['oven'],
+      skill: 'Comfortable',
+      goals: [],
+    },
+  };
+
+  assert.deepEqual(
+    kitchenMatches(state, recipes).map(({ recipe: match }) => match.id),
+    ['veggie-oven'],
+  );
+  assert.deepEqual(
+    kitchenMatches(state, recipes, { dietary: [], equipment: ['skillet'] })
+      .map(({ recipe: match }) => match.id),
+    ['veggie-skillet', 'meat-skillet'],
+  );
+});
+
+test('dietary filters handle nuts, pescatarian, and halal rules', () => {
+  const makeRecipe = (id, ingredients) => ({
+    id,
+    name: id,
+    minutes: 10,
+    difficulty: 'Easy',
+    rating: 0,
+    ratingCount: 0,
+    panLabel: '1 pan',
+    tools: ['Cutting board', 'Large skillet'],
+    cleanupNote: '',
+    ingredients,
+    steps: ['Cook it.'],
+  });
+  const recipes = [
+    makeRecipe('peanut-snack', [{ id: 'peanut-butter', category: 'Pantry', amount: '1' }]),
+    makeRecipe('chicken-dinner', [{ id: 'chicken', category: 'Meat & Fish', amount: '1' }]),
+    makeRecipe('salmon-dinner', [{ id: 'salmon', category: 'Meat & Fish', amount: '1' }]),
+    makeRecipe('bacon-dinner', [{ id: 'bacon', category: 'Meat & Fish', amount: '1' }]),
+    makeRecipe('prawn-dinner', [{ id: 'prawn', category: 'Meat & Fish', amount: '1' }]),
+  ];
+  const base = createInitialState();
+  const idsFor = (dietary) => kitchenMatches(
+    { ...base, prefs: { ...base.prefs, dietary } },
+    recipes,
+  ).map(({ recipe }) => recipe.id);
+
+  assert.deepEqual(idsFor(['Nut-free']), ['chicken-dinner', 'salmon-dinner', 'bacon-dinner', 'prawn-dinner']);
+  assert.deepEqual(idsFor(['Pescatarian']), ['peanut-snack', 'salmon-dinner', 'prawn-dinner']);
+  assert.deepEqual(idsFor(['Halal']), ['peanut-snack', 'chicken-dinner', 'salmon-dinner', 'prawn-dinner']);
 });
 
 test('an existing kitchen can load before cooking skill and goals have been saved', () => {

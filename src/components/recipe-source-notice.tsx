@@ -17,7 +17,7 @@ export function RecipeSourceNotice() {
   return (
     <View
       style={{
-        marginTop: 14,
+        marginBottom: 12,
         borderRadius: Radius.lg,
         padding: 12,
         backgroundColor: colors.surfaceAlt,
