@@ -10,8 +10,9 @@ import { useTheme } from '@/theme/use-theme';
 const tabs = [
   { name: '(home)', title: 'Home', icon: 'home' },
   { name: 'pantry', title: 'Pantry', icon: 'basket' },
+  { name: 'feed', title: 'Feed', icon: 'people' },
   { name: 'progress', title: 'Progress', icon: 'trophy' },
-  { name: 'settings', title: 'Settings', icon: 'settings' },
+  { name: 'profile', title: 'Profile', icon: 'person' },
 ] as const;
 
 export default function TabsLayout() {

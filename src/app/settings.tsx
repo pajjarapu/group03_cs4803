@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BackButton, OutlineButton, PrimaryButton, TextLink } from '@/components/button';
+import { OutlineButton, PrimaryButton, TextLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EQUIPMENT } from '@/lib/kitchen';
@@ -23,7 +23,11 @@ export default function SettingsScreen() {
     : EQUIPMENT.filter(({ id }) => prefs.equipment?.includes(id)).map(({ label }) => label).join(', ') || 'No cooking equipment';
 
   return (
-    <Page scroll title="Settings">
+    <Page
+      scroll
+      title="Settings"
+      backLabel="Back to profile"
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Appearance</AppText>
         <SegmentedControl<Appearance>

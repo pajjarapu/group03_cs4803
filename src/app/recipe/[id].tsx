@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { HeaderIconButton } from '@/components/app-header';
 import { Badge } from '@/components/badge';
 import { PrimaryButton, TextLink } from '@/components/button';
 import { DishArt } from '@/components/dish-art';
 import { Page } from '@/components/page';
 import { RecipeLoadState } from '@/components/recipe-load-state';
 import { useRecipe } from '@/hooks/use-recipe';
+import { useSaveRecipe } from '@/hooks/use-save-recipe';
 import { ingredientName, isAssumedStaple, matchRecipe } from '@/lib/pantry';
 import {
   DEFAULT_RECIPE_SERVINGS,
@@ -26,6 +28,7 @@ export default function RecipeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { state, ready } = useApp();
+  const { isSaved, toggleSave } = useSaveRecipe();
   const { recipe, failed, retry, catalogStatus, catalogError } = useRecipe(id);
   const [showAllIngredients, setShowAllIngredients] = useState(true);
   const [servingsByRecipe, setServingsByRecipe] = useState<Record<string, number>>({});
@@ -64,6 +67,13 @@ export default function RecipeScreen() {
       scroll
       onBack={goBack}
       backLabel="Back to recipes"
+      headerRight={
+        <HeaderIconButton
+          icon={isSaved(recipe.id) ? 'bookmark' : 'bookmark-outline'}
+          label={isSaved(recipe.id) ? 'Remove from saved recipes' : 'Save recipe'}
+          onPress={() => toggleSave({ id: recipe.id, name: recipe.name, imageUrl: recipe.imageUrl })}
+        />
+      }
       contentStyle={{ maxWidth: 1040 }}
       footer={
         <PrimaryButton
