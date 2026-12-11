@@ -51,7 +51,11 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Page scroll title="Settings">
+    <Page
+      scroll
+      title="Settings"
+      backLabel="Back to profile"
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}>
       <View style={{ gap: 12, padding: 18, borderRadius: Radius.xxl, borderWidth: 1, backgroundColor: colors.surface, borderColor: colors.line }}>
         <AppText variant="heading">Appearance</AppText>
         <SegmentedControl<Appearance>

@@ -16,6 +16,8 @@ import { useEffect } from 'react';
 import { AppOverlays } from '@/components/overlays';
 import { ToastProvider } from '@/components/toast';
 import { AppProvider } from '@/store/app-store';
+import { FeedProvider } from '@/store/feed-store';
+import { ProfileProvider } from '@/store/profile-store';
 import { RecipeCatalogProvider } from '@/store/recipe-catalog';
 import { useTheme } from '@/theme/use-theme';
 
@@ -63,19 +65,26 @@ export default function RootLayout() {
       <ToastProvider>
         <AppProvider>
           <RecipeCatalogProvider>
-            <StatusBar style={isDark ? 'light' : 'dark'} />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.bg },
-              }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-              <Stack.Screen name="recipe/[id]" />
-              <Stack.Screen name="cook/[id]" />
-            </Stack>
-            <AppOverlays />
+            <FeedProvider>
+              <ProfileProvider>
+                <StatusBar style={isDark ? 'light' : 'dark'} />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.bg },
+                  }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                  <Stack.Screen name="recipe/[id]" />
+                  <Stack.Screen name="cook/[id]" />
+                  <Stack.Screen name="share" />
+                  <Stack.Screen name="post/[id]" />
+                  <Stack.Screen name="settings" />
+                </Stack>
+                <AppOverlays />
+              </ProfileProvider>
+            </FeedProvider>
           </RecipeCatalogProvider>
         </AppProvider>
       </ToastProvider>
