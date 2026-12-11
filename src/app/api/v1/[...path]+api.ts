@@ -1,4 +1,5 @@
 const maxBody = 3 * 1024 * 1024;
+const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
 async function proxy(request: Request) {
   const target = process.env.STOVESIDE_API_ORIGIN ?? (__DEV__ ? 'http://127.0.0.1:3000' : undefined);
@@ -21,8 +22,10 @@ async function proxy(request: Request) {
       if (body.byteLength > maxBody) return tooLarge();
     }
     const response = await fetch(upstream, {
-      method: request.method, headers, body, signal: AbortSignal.timeout(15_000), redirect: 'error',
+      method: request.method, headers, body, signal: AbortSignal.timeout(15_000), redirect: 'manual',
     });
+    // Reject redirects before forwarding any response headers to the browser.
+    if (redirectStatuses.has(response.status)) return unavailable();
     const forwarded = new Headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
     for (const name of ['content-type', 'set-cookie']) {
       const value = response.headers.get(name);
