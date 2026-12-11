@@ -40,7 +40,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test scripts/kitchen.test.cjs scripts/meal-db.test.cjs scripts/step-timers.test.cjs",
+    "test": "node --test scripts/kitchen.test.cjs scripts/meal-db.test.cjs scripts/step-timers.test.cjs scripts/api-proxy.test.mjs",
     "check:web": "expo export --platform web --output-dir dist && node scripts/check-web.cjs",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit"

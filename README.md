@@ -6,10 +6,20 @@ Stoveside is built with Expo, React Native, TypeScript, Express, and PostgreSQL.
 
 ## Run locally
 
-Use Node.js 22 LTS (22.18+) or Node.js 24 LTS (24.3+). Start PostgreSQL and install dependencies from the project root.
+Use Node.js 22 LTS (22.18+) or Node.js 24 LTS (24.3+). For the web frontend, run these commands from the project root.
 
 ```sh
 npm install
+npm run web -- --localhost
+```
+
+Open the localhost URL Expo prints. On the first API request, Expo checks the local Stoveside API on port 3000 and uses the hosted Railway API if the local API is unavailable. Restart Expo to switch backends. Account changes go to the database of the selected API. If neither API is available, **Try the demo** still works with bundled recipes and browser-local progress. Set `STOVESIDE_API_ORIGIN` before starting Expo to use a specific API.
+
+### Run your own API and database
+
+Install the server dependencies and start PostgreSQL.
+
+```sh
 npm --prefix server ci
 docker compose -f server/compose.yaml up -d --wait
 ```
@@ -20,7 +30,7 @@ Run these in separate terminals. The API creates its tables at startup. You can 
 
 ```sh
 npm --prefix server start
-npm run web
+npm run web -- --localhost
 ```
 
 For a native preview, set `EXPO_PUBLIC_API_URL` in the root `.env.local` to the API address reachable by your device, including `/api/v1`. For testing from a phone on the same network, use your computer's LAN IP and set `HOST=0.0.0.0` in `server/.env`. Run `npm start` and scan the Expo Go QR code, or run `npm run ios` or `npm run android` with a simulator or emulator.
