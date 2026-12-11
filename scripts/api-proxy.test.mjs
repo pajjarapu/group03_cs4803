@@ -5,14 +5,19 @@ const localhost = 'http://localhost:8081';
 const localApi = 'http://127.0.0.1:3000';
 const hostedApi = 'https://stoveside-api-production.up.railway.app';
 
-async function loadProxy(t, dev, override) {
+async function loadProxy(t, dev, override, localPreview = false) {
   const previous = process.env.STOVESIDE_API_ORIGIN;
+  const previousPreview = process.env.STOVESIDE_LOCAL_PREVIEW;
   if (override === undefined) delete process.env.STOVESIDE_API_ORIGIN;
   else process.env.STOVESIDE_API_ORIGIN = override;
+  if (localPreview) process.env.STOVESIDE_LOCAL_PREVIEW = '1';
+  else delete process.env.STOVESIDE_LOCAL_PREVIEW;
   globalThis.__DEV__ = dev;
   t.after(() => {
     if (previous === undefined) delete process.env.STOVESIDE_API_ORIGIN;
     else process.env.STOVESIDE_API_ORIGIN = previous;
+    if (previousPreview === undefined) delete process.env.STOVESIDE_LOCAL_PREVIEW;
+    else process.env.STOVESIDE_LOCAL_PREVIEW = previousPreview;
     delete globalThis.__DEV__;
     delete globalThis.stovesideDevApiOrigin;
   });
@@ -85,4 +90,46 @@ test('a production proxy without configuration skips discovery', async (t) => {
   const response = await GET(new Request('https://stoveside--app.expo.app/api/v1/recipes'));
   assert.equal(response.status, 503);
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('an opted-in production preview can sign in on loopback only', async (t) => {
+  const { GET, POST } = await loadProxy(t, false, undefined, true);
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url) === `${localApi}/api/v1/health`) throw new TypeError('Connection refused');
+    assert.equal(url.origin, hostedApi);
+    assert.equal(options.headers.get('origin'), 'https://stoveside--app.expo.app');
+    return Response.json({}, { headers: { 'set-cookie': 'stoveside_session=new-session; Secure; HttpOnly' } });
+  });
+
+  const hosted = await GET(new Request('https://stoveside--app.expo.app/api/v1/recipes'));
+  assert.equal(hosted.status, 503);
+  assert.equal(fetch.mock.callCount(), 0);
+  const login = (origin) => new Request(`${localhost}/api/v1/auth/login`, {
+    method: 'POST', headers: { origin },
+  });
+  assert.equal((await POST(login('https://other.example'))).status, 403);
+  const response = await POST(login(localhost));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('set-cookie'), 'stoveside_hosted_dev_session=new-session; Secure; HttpOnly');
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test('a read retries a dropped connection once without restarting its timeout', async (t) => {
+  const { GET } = await loadProxy(t, false, hostedApi);
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({ ok: true }));
+  fetch.mock.mockImplementationOnce(async () => { throw new TypeError('Connection lost'); });
+
+  const response = await GET(new Request('https://stoveside--app.expo.app/api/v1/health'));
+  assert.equal(response.status, 200);
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(fetch.mock.calls[1].arguments[1].signal, fetch.mock.calls[0].arguments[1].signal);
+});
+
+test('a read returns an error if both connection attempts fail', async (t) => {
+  const { GET } = await loadProxy(t, false, hostedApi);
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Connection lost'); });
+
+  const response = await GET(new Request('https://stoveside--app.expo.app/api/v1/health'));
+  assert.equal(response.status, 503);
+  assert.equal(fetch.mock.callCount(), 2);
 });

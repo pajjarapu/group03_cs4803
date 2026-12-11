@@ -77,7 +77,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         const token = Platform.OS === 'web' ? undefined : await SecureStore.getItemAsync(tokenKey) ?? undefined;
         if (Platform.OS === 'web' || token) {
-          const restored = await api<Session>('/session', { token, timeoutMs: 5_000 });
+          const restored = await api<Session>('/session', { token, timeoutMs: 10_000 });
           restoredSession = { ...restored, token };
         }
       } catch (error) {

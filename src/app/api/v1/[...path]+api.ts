@@ -25,9 +25,10 @@ async function chooseDevApiOrigin() {
 async function proxy(request: Request) {
   try {
     const incoming = new URL(request.url);
-    const localWeb = __DEV__ && loopbackHosts.has(incoming.hostname);
+    const localWeb = loopbackHosts.has(incoming.hostname)
+      && (__DEV__ || process.env.STOVESIDE_LOCAL_PREVIEW === '1');
     let target = process.env.STOVESIDE_API_ORIGIN;
-    if (target === undefined && __DEV__) {
+    if (target === undefined && (__DEV__ || localWeb)) {
       target = localWeb ? await (expoProcess.stovesideDevApiOrigin ??= chooseDevApiOrigin()) : localApiOrigin;
     }
     if (!target) return unavailable();
@@ -59,8 +60,24 @@ async function proxy(request: Request) {
       body = await request.arrayBuffer();
       if (body.byteLength > maxBody) return tooLarge();
     }
-    const response = await fetch(upstream, {
-      method: request.method, headers, body, signal: AbortSignal.timeout(15_000), redirect: 'manual',
+    const startedAt = Date.now();
+    const signal = AbortSignal.timeout(15_000);
+    const forward = () => fetch(upstream, {
+      method: request.method, headers, body, signal, redirect: 'manual',
+    });
+    const response = await forward().catch((error: unknown) => {
+      if (__DEV__) {
+        const cause = error instanceof Error ? error.cause : undefined;
+        const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined;
+        console.warn('Stoveside upstream connection failed', {
+          origin: upstream.origin,
+          method: request.method,
+          elapsedMs: Date.now() - startedAt,
+          error: typeof code === 'string' ? code : error instanceof Error ? error.name : 'Unknown',
+        });
+      }
+      if (request.method === 'GET' && !signal.aborted) return forward();
+      throw error;
     });
     // Reject redirects before forwarding any response headers to the browser.
     if (redirectStatuses.has(response.status)) return unavailable();
