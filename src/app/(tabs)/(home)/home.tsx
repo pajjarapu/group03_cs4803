@@ -159,28 +159,31 @@ export default function HomeScreen() {
             </Pressable>
           )}
           {recentCooks.length > 0 && (
-            <View style={{ gap: 10, marginTop: 4 }}>
+            <View style={{ gap: 12, marginTop: 4 }}>
               <AppText accessibilityRole="header" variant="section">Cook again</AppText>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.cookAgainRow}>
+                contentContainerStyle={styles.rail}>
                 {recentCooks.map((entry) => (
                   <Pressable
                     key={entry.id}
                     accessibilityRole="button"
-                    accessibilityLabel={`Cook ${entry.name} again`}
+                    accessibilityLabel={`Cook ${entry.name} again, ${relativeDay(entry.cookedAt)}`}
                     onPress={() => openRecipe(entry.recipeId)}
-                    style={({ pressed }) => [
-                      styles.cookAgainCard,
-                      { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 },
-                    ]}>
+                    style={({ pressed }) => [styles.cooked, { opacity: pressed ? 0.7 : 1 }]}>
                     {entry.photoUri ? (
-                      <Image source={{ uri: entry.photoUri }} style={styles.cookAgainPhoto} contentFit="cover" />
+                      <Image
+                        source={{ uri: entry.photoUri }}
+                        style={[styles.cookedPhoto, { backgroundColor: colors.placeholder }]}
+                        contentFit="cover"
+                        transition={150}
+                      />
                     ) : (
-                      <DishArt recipeId={entry.recipeId} imageUrl={entry.imageUrl} size={52} />
+                      <DishArt recipeId={entry.recipeId} imageUrl={entry.imageUrl} size={128} />
                     )}
-                    <AppText variant="small" align="center" numberOfLines={2}>{entry.name}</AppText>
+                    <AppText variant="label" numberOfLines={2} style={{ fontFamily: Fonts.semibold }}>{entry.name}</AppText>
+                    <AppText variant="small" color={colors.sub}>{relativeDay(entry.cookedAt)}</AppText>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -224,9 +227,9 @@ const styles = StyleSheet.create({
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
   nudge: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: Radius.xl, borderWidth: 1, padding: 14 },
   nudgeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cookAgainRow: { gap: 10, paddingRight: 4 },
-  cookAgainCard: { width: 150, alignItems: 'center', gap: 7, padding: 10, borderRadius: Radius.lg, borderWidth: 1 },
-  cookAgainPhoto: { width: 52, height: 52, borderRadius: 10 },
+  rail: { gap: 12, paddingRight: 4 },
+  cooked: { width: 128, gap: 4 },
+  cookedPhoto: { width: 128, height: 128, borderRadius: 14 },
   sidebar: { gap: 12 },
   panel: { borderRadius: Radius.xxl, borderWidth: 1, padding: 16, gap: 12 },
   panelTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
